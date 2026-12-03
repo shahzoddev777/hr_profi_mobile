@@ -23,27 +23,31 @@ Kirish ekranida **Demo rejim → Xodim / Rahbar** tugmalari backendsiz ishlaydi.
 
 ## Tuzilma
 
+Clean Architecture: ekran use case chaqiradi, use case repository interfeysini chaqiradi, data qatlami API yoki demo manbani ulaydi.
+
 ```
 lib/
-  core/
-    endpoints.dart        # BARCHA API yo'llari (TAXMIN deb belgilanganlari tuzatiladi)
-    api_client.dart       # HTTP: X-Requested-With (CSRF), 15 daq token + refresh cookie, xato kodlari
-    api_repository.dart   # haqiqiy backend
-    demo_repository.dart  # namunaviy ma'lumot
-    repository.dart       # interfeys: ekranlar faqat shuni biladi
-    models.dart           # fromJson lar (maydon nomlari API bo'yicha moslanadi)
-    session.dart          # kim kirgan, qaysi profil, badge lar
-  ui/                     # dizayn tizimi: tema (Inter shrifti), kartalar, KPI, pill, ring, grafik
-  screens/
-    auth/ employee/ manager/ shared/
+  app/                    # composition root: sessiya, DI, shell
+  core/                   # tarmoq, xato, format, umumiy UI
+  data/demo/              # namunaviy xotira (feature lar baham ko'radi)
+  features/<feature>/
+    domain/entities
+    domain/repositories   # interfeys
+    domain/usecases
+    data/models           # fromJson
+    data/datasources      # API va demo
+    data/repositories     # interfeysni amalga oshiradi
+    presentation/pages
 ```
+
+Feature lar: auth, attendance, approvals, tasks, notifications, checklists, library, team, camera, home.
 
 ## API ulash (API ma'lumoti kelgach)
 
 Hujjatlardan aniq bo'lganlari: `GET /api/v1/meta`, `GET /api/health/ready`, `/api/auth/login`, `/api/auth/refresh`, `X-Requested-With` sarlavhasi, xato kodlari (`module_disabled`, `license_expired`, `seat_limit`, `too_many_attempts`, `rate_limited`).
-Qolgan yo'llar `endpoints.dart` da **TAXMIN** deb belgilangan. Ularni moslash uchun faqat `endpoints.dart`, `api_repository.dart` va `models.dart` dagi `fromJson` lar o'zgaradi, ekranlar o'zgarmaydi.
+Qolgan yo'llar `lib/core/network/endpoints.dart` da **TAXMIN** deb belgilangan. Ularni moslash uchun endpoint, shu feature dagi data source va `fromJson` o'zgaradi, ekranlar o'zgarmaydi.
 
-Rol: `UserProfile.fromJson` foydalanuvchini `roles` / `permissions` bo'yicha rahbar yoki xodim deb belgilaydi. Bu qoida ham API ma'lumotiga qarab aniqlashtiriladi.
+Rol: `UserProfileModel.fromJson` foydalanuvchini `roles` / `permissions` bo'yicha rahbar yoki xodim deb belgilaydi. Bu qoida ham API ma'lumotiga qarab aniqlashtiriladi.
 
 ## Productiondan oldin
 
