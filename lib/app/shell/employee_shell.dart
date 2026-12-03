@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../features/attendance/presentation/pages/attendance_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
+import '../../features/checklists/presentation/pages/checklist_page.dart';
 import '../../features/home/presentation/pages/employee_home_page.dart';
-import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/tasks/presentation/pages/employee_tasks_page.dart';
 import '../session/app_session.dart';
 
-/// Xodim profili: Asosiy · Davomat · Topshiriqlar · Bildirishnomalar · Profil
+/// Xodim profili: Asosiy · Davomat · Topshiriqlar · Chek-list · Profil
 class EmployeeShell extends StatefulWidget {
   const EmployeeShell({super.key});
 
@@ -31,12 +31,11 @@ class _EmployeeShellState extends State<EmployeeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final s = SessionScope.of(context);
     final pages = [
       EmployeeHomeScreen(onNavigate: go),
       const AttendanceScreen(),
       const EmployeeTasksScreen(),
-      const NotificationsScreen(),
+      const ChecklistScreen(),
       const ProfileScreen(),
     ];
     return Scaffold(
@@ -57,13 +56,10 @@ class _EmployeeShellState extends State<EmployeeShell> {
               icon: Icon(Icons.task_alt_outlined),
               selectedIcon: Icon(Icons.task_alt_rounded),
               label: 'Topshiriqlar'),
-          NavigationDestination(
-            icon: Badge(
-                isLabelVisible: s.unreadNotifications > 0,
-                label: Text('${s.unreadNotifications}'),
-                child: const Icon(Icons.notifications_none_rounded)),
-            selectedIcon: const Icon(Icons.notifications_rounded),
-            label: 'Xabarlar',
+          const NavigationDestination(
+            icon: Icon(Icons.checklist_outlined),
+            selectedIcon: Icon(Icons.checklist_rounded),
+            label: 'Chek-list',
           ),
           const NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),

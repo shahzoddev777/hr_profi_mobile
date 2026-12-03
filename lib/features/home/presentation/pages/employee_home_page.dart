@@ -10,6 +10,7 @@ import '../../../attendance/domain/entities/attendance_day.dart';
 import '../../../attendance/presentation/attendance_actions.dart';
 import '../../../checklists/domain/entities/checklist.dart';
 import '../../../checklists/presentation/pages/checklist_page.dart';
+import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../library/domain/entities/library_doc.dart';
 import '../../../library/presentation/pages/documents_page.dart';
 import '../../../tasks/domain/entities/task.dart';
@@ -144,7 +145,10 @@ class _HomeBodyState extends State<_HomeBody> {
             _HeaderIcon(
               icon: Icons.notifications_none_rounded,
               badge: s.unreadNotifications,
-              onTap: () => widget.onNavigate(3),
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen())),
             ),
           ]),
           const SizedBox(height: 18),

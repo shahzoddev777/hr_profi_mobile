@@ -7,7 +7,7 @@ HR-Profi (vaksinaHR) platformasining mobil ilovasi. Bitta ilovada ikki xil profi
 | Asosiy: bugungi davomat, Keldim/Ketdim, statistika, chek-list, topshiriqlar | Panel: davomat %, Ishda / Kechikkan / Kelmagan / Tasdiq kutmoqda, diqqat talab qiluvchilar, haftalik grafik, topshiriqlar holati |
 | Davomat: oy kalendari, tarix, "Davomat muammosi" so'rovi (F32 zanjiri) | Jamoa: qidiruv, holat bo'yicha filtr, filiallar kesimi, xodim kartasi (yig'ma baho, kechikishlar) |
 | Topshiriqlar: Yangi → Qabul → Jarayonda → Tekshiruvda (F46) | Tasdiqlash: davomat muammolari va javob olish so'rovlari (8 soat qoidasi, F42) |
-| Bildirishnomalar | Bergan topshiriqlarim + yangi topshiriq (bir nechta mas'ul, butun filial) |
+| Chek-list: kunlik va haftalik ro'yxat (bildirishnomalar bosh sahifadagi qo'ng'iroqchada) | Bergan topshiriqlarim + yangi topshiriq (bir nechta mas'ul, butun filial) |
 | Profil: chek-listim (F44), hujjatlar kutubxonasi "tanishdim" (F45) | Profil: boshqaradigan filiallar, kamera rejimi (KAMERA-TELEFON.md) |
 
 ## Ishga tushirish
