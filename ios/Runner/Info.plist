@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Telefonni filial kamerasi sifatida ulash va QR kodni skanerlash uchun.</string>
+	<string>Davomatda yuzni aniqlash, QR kodni skanerlash va telefon kamerasini ulash uchun.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Davomatni barmoq izi yoki Face ID bilan tasdiqlash uchun.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Davomatni belgilashda filial hududida ekaningizni tekshirish uchun.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

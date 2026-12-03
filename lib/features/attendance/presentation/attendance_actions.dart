@@ -5,59 +5,53 @@ import '../../../app/session/app_session.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../domain/entities/attendance_day.dart';
+import 'workplace_location.dart';
 
-/// Keldim / Ketdim: joylashuvni oladi, filial radiusini (F32: 100 m) tekshiradi, serverga yuboradi.
-Future<AttendanceDay?> markAttendance(BuildContext context,
-    {required bool checkIn}) async {
+/// Keldim / Ketdim: aniq GPS, filial radiusi, keyin server.
+Future<AttendanceDay?> markAttendance(
+  BuildContext context, {
+  required bool checkIn,
+  WorkplaceLocation? already,
+}) async {
   final s = context.session;
   final u = s.user!;
-  Position? pos;
-  try {
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied)
-      perm = await Geolocator.requestPermission();
-    if (perm == LocationPermission.always ||
-        perm == LocationPermission.whileInUse) {
-      pos = await Geolocator.getCurrentPosition(
-              locationSettings:
-                  const LocationSettings(accuracy: LocationAccuracy.high))
-          .timeout(const Duration(seconds: 12));
-    }
-  } catch (_) {}
-
+  final loc = already ?? await readWorkplaceLocation(u);
   if (!context.mounted) return null;
-  final demo = s.isDemo;
 
-  if (pos == null && !demo) {
-    toast(context, "Joylashuvni aniqlab bo'lmadi. GPS va ruxsatni yoqing.",
-        error: true);
-    return null;
-  }
-  if (pos != null && u.branchLat != null && u.branchLng != null && !demo) {
-    final d =
-        distanceM(pos.latitude, pos.longitude, u.branchLat!, u.branchLng!);
-    if (d > u.branchRadiusM) {
-      await showDialog<void>(
-        context: context,
-        builder: (_) => AlertDialog(
-          icon: const Icon(Icons.location_off_outlined, size: 36),
-          title: const Text('Filial hududidan tashqaridasiz'),
-          content: Text(
-              'Siz filialdan ${d.round()} m uzoqdasiz (ruxsat: ${u.branchRadiusM.round()} m). '
-              "Agar filialda bo'lsangiz, \"Davomat muammosi\" so'rovini yuboring."),
-          actions: [
-            FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Tushunarli'))
-          ],
-        ),
-      );
+  if (!loc.serviceEnabled || !loc.granted) {
+    if (loc.deniedForever) await Geolocator.openAppSettings();
+    if (!s.isDemo) {
+      if (context.mounted) {
+        toast(context, loc.statusText, error: true);
+      }
       return null;
     }
+  } else if (loc.position == null && !s.isDemo) {
+    toast(context, loc.statusText, error: true);
+    return null;
+  } else if (loc.hasBranch && loc.position != null && !loc.inside) {
+    final d = loc.distanceMeters!.round();
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        icon: const Icon(Icons.location_off_outlined, size: 36),
+        title: const Text('Filial hududidan tashqaridasiz'),
+        content: Text(
+            'Siz filialdan $d m uzoqdasiz (ruxsat: ${loc.radiusMeters.round()} m, aniqlik ±${loc.position!.accuracy.round()} m). '
+            "Agar filialda bo'lsangiz, \"Davomat muammosi\" so'rovini yuboring."),
+        actions: [
+          FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Tushunarli'))
+        ],
+      ),
+    );
+    return null;
   }
+  final pos = loc.position;
 
   if (!checkIn) {
-    // F32: ketishni tasdiqlash dialogi
+    if (!context.mounted) return null;
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
