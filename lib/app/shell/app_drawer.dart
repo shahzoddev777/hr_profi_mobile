@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../features/camera/presentation/pages/camera_mode_page.dart';
+import '../../features/checklists/presentation/pages/checklist_page.dart';
 import '../../features/hr/domain/entities/hr_section.dart';
 import '../../features/hr/presentation/hr_look.dart';
 import '../../features/hr/presentation/pages/branches_page.dart';
@@ -118,8 +119,11 @@ class _AppDrawerState extends State<AppDrawer> {
                 tab: 1),
             const _Entry('tasks', 'Topshiriqlarim', Icons.task_alt_outlined,
                 tab: 2),
-            const _Entry('checklist', 'Chek-list', Icons.checklist_rounded,
+            const _Entry('verify', 'Ish joyida tasdiqlash',
+                Icons.face_retouching_natural_outlined,
                 tab: 3),
+            _Entry('checklist', 'Chek-list', Icons.checklist_rounded,
+                page: (_) => const ChecklistScreen()),
             _Entry('docs', 'Hujjatlar kutubxonasi', Icons.menu_book_outlined,
                 page: (_) => const DocumentsScreen()),
             _Entry('notifications', 'Bildirishnomalar',
