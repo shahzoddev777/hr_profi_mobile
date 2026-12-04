@@ -120,6 +120,8 @@ class _HomeBodyState extends State<_HomeBody> {
         color: primary,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
+            const MenuHeaderButton(),
+            const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
@@ -154,8 +156,6 @@ class _HomeBodyState extends State<_HomeBody> {
                   MaterialPageRoute(
                       builder: (_) => const NotificationsScreen())),
             ),
-            const SizedBox(width: 8),
-            const MenuHeaderButton(),
           ]),
           const SizedBox(height: 18),
           Text(fullDate(now),

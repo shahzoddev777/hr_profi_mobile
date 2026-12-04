@@ -19,7 +19,9 @@ class ManagerTasksScreen extends StatefulWidget {
 
 class _ManagerTasksScreenState extends State<ManagerTasksScreen> {
   TaskStatus? _filter;
-  final _key = GlobalKey();
+  // AsyncView faqat initState'da yuklaydi; yangi topshiriqdan keyin ro'yxat
+  // yangilanishi uchun kalitni almashtiramiz.
+  int _version = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +33,14 @@ class _ManagerTasksScreenState extends State<ManagerTasksScreen> {
         onPressed: () async {
           final ok = await Navigator.push<bool>(context,
               MaterialPageRoute(builder: (_) => const TaskCreateScreen()));
-          if (ok == true) setState(() {});
+          if (ok == true && mounted) setState(() => _version++);
         },
         icon: const Icon(Icons.add_rounded),
         label: const Text('Yangi topshiriq',
             style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: AsyncView<List<TaskItem>>(
-        key: _key,
+        key: ValueKey(_version),
         load: () => context.tasks.assigned(),
         builder: (context, tasks, reload) {
           final list = tasks

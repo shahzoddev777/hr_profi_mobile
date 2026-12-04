@@ -266,36 +266,113 @@ class HeaderIconButton extends StatelessWidget {
       this.tooltip});
 
   @override
-  Widget build(BuildContext context) {
-    final button = Material(
-      color: Colors.white.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+  Widget build(BuildContext context) => GlassButton(
+        tooltip: tooltip,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Badge(
-              isLabelVisible: badge > 0,
-              label: Text('$badge'),
-              child: Icon(icon, color: Colors.white)),
+        child: Badge(
+            isLabelVisible: badge > 0,
+            label: Text(badge > 99 ? '99+' : '$badge'),
+            child: Icon(icon, color: Colors.white, size: 22)),
+      );
+}
+
+/// Sarlavhadagi "shisha" tugma: shaffof fon, ingichka chegara,
+/// bosilganda biroz kichrayadi.
+class GlassButton extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final double size;
+  const GlassButton(
+      {super.key,
+      required this.child,
+      required this.onTap,
+      this.tooltip,
+      this.size = 44});
+
+  @override
+  State<GlassButton> createState() => _GlassButtonState();
+}
+
+class _GlassButtonState extends State<GlassButton> {
+  bool _down = false;
+
+  void _press(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(widget.size * 0.34);
+    final button = AnimatedScale(
+      scale: _down ? 0.9 : 1,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: Material(
+        color: Colors.white.withValues(alpha: _down ? 0.26 : 0.16),
+        shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.22))),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: widget.onTap,
+          onTapDown: (_) => _press(true),
+          onTapUp: (_) => _press(false),
+          onTapCancel: () => _press(false),
+          child: SizedBox.square(
+              dimension: widget.size, child: Center(child: widget.child)),
         ),
       ),
     );
-    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+    return Semantics(
+      button: true,
+      label: widget.tooltip,
+      child: widget.tooltip == null
+          ? button
+          : Tooltip(message: widget.tooltip, child: button),
+    );
   }
 }
 
-/// Bosh sahifa sarlavhasidagi ☰ tugma: shell dagi yon menyuni ochadi.
+/// Bosh sahifa sarlavhasining chap tomonidagi menyu tugmasi:
+/// shell dagi yon menyuni (chapdan) ochadi.
 class MenuHeaderButton extends StatelessWidget {
   const MenuHeaderButton({super.key});
 
   @override
-  Widget build(BuildContext context) => HeaderIconButton(
-        icon: Icons.menu_rounded,
+  Widget build(BuildContext context) => GlassButton(
         tooltip: 'Menyu',
         onTap: () => Scaffold.of(context).openDrawer(),
+        child: const _MenuGlyph(),
       );
+}
+
+/// Zamonaviy menyu belgisi: uzunligi har xil uchta yumaloq chiziq.
+class _MenuGlyph extends StatelessWidget {
+  const _MenuGlyph();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget line(double w) => Container(
+          width: w,
+          height: 2.4,
+          decoration: BoxDecoration(
+              color: Colors.white, borderRadius: BorderRadius.circular(2)),
+        );
+    return SizedBox(
+      width: 20,
+      child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            line(20),
+            const SizedBox(height: 4.5),
+            line(13),
+            const SizedBox(height: 4.5),
+            line(17),
+          ]),
+    );
+  }
 }
 
 /// Gradientli kichik karta (sahifa ichidagi ajratilgan blok).

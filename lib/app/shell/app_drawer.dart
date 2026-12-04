@@ -13,7 +13,8 @@ import '../../features/notifications/presentation/pages/notifications_page.dart'
 import '../session/app_session.dart';
 
 /// Yon menyu: HR bo'limi modullari va xodim/rahbar bo'limlari.
-/// Bosh sahifaning o'ng yuqorisidagi ☰ tugmasi bilan ochiladi.
+/// Bosh sahifaning chap yuqorisidagi menyu tugmasi yoki ekran chetidan
+/// surish bilan chapdan ochiladi.
 class AppDrawer extends StatefulWidget {
   final int currentTab;
   final void Function(int tab) onTab;

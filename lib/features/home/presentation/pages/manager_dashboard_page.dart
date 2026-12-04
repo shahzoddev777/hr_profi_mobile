@@ -61,6 +61,8 @@ class ManagerDashboardScreen extends StatelessWidget {
         color: primary,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
+            const MenuHeaderButton(),
+            const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
@@ -102,8 +104,6 @@ class ManagerDashboardScreen extends StatelessWidget {
                   MaterialPageRoute(
                       builder: (_) => const NotificationsScreen())),
             ),
-            const SizedBox(width: 8),
-            const MenuHeaderButton(),
           ]),
           const SizedBox(height: 22),
           Row(children: [
