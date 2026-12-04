@@ -51,6 +51,11 @@ class Endpoints {
       '/api/v1/attendance/issues/$id/decide'; // TAXMIN
   static String leaveDecide(int id) => '/api/v1/answers/$id/decide'; // TAXMIN
 
+  // HR bo'limi (yon menyu): tuzilma, filiallar va ro'yxat modullari
+  static const orgStructure = '/api/v1/org/structure'; // TAXMIN
+  static const branches = '/api/v1/org/branches'; // TAXMIN
+  static String hrRecords(String section) => '/api/v1/hr/$section'; // TAXMIN
+
   // Telefon-kamera (KAMERA-TELEFON.md)
   static const cameraPair = '/api/v1/cameras/phone/pair'; // TAXMIN
   static String cameraFrame(String cameraId) =>

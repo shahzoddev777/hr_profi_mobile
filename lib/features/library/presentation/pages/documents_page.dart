@@ -152,8 +152,9 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                                       await context.documents.acknowledge(_d);
                                   if (mounted) setState(() => _d = d);
                                 } catch (e) {
-                                  if (context.mounted)
+                                  if (context.mounted) {
                                     toast(context, errorText(e), error: true);
+                                  }
                                 } finally {
                                   if (mounted) setState(() => _busy = false);
                                 }

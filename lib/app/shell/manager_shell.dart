@@ -6,6 +6,7 @@ import '../../features/home/presentation/pages/manager_dashboard_page.dart';
 import '../../features/tasks/presentation/pages/manager_tasks_page.dart';
 import '../../features/team/presentation/pages/team_page.dart';
 import '../session/app_session.dart';
+import 'app_drawer.dart';
 
 /// Rahbar profili: Panel · Jamoa · Tasdiqlash · Topshiriqlar · Profil
 class ManagerShell extends StatefulWidget {
@@ -17,7 +18,10 @@ class ManagerShell extends StatefulWidget {
 
 class _ManagerShellState extends State<ManagerShell> {
   int _i = 0;
-  int _version = 0;
+
+  /// Faqat ochilgan tab qayta yuklanadi (avval har almashganda 4 ta sahifa
+  /// birdaniga qayta so'rov yuborardi).
+  final _versions = List.filled(5, 0);
 
   @override
   void initState() {
@@ -32,30 +36,36 @@ class _ManagerShellState extends State<ManagerShell> {
     try {
       final a = await approvals.list();
       final n = await notifications.list();
-      if (mounted)
+      if (mounted) {
         s.setBadges(
             approvals: a.where((e) => e.pending).length,
             unread: n.where((e) => !e.read).length);
+      }
     } catch (_) {}
   }
 
-  void go(int i) => setState(() {
-        _i = i;
-        _version++; // tab almashganda ma'lumot yangilansin
-        _refreshBadges();
-      });
+  void go(int i) {
+    if (i == _i) return;
+    setState(() {
+      _i = i;
+      _versions[i]++;
+    });
+    _refreshBadges();
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
     final pages = [
-      ManagerDashboardScreen(key: ValueKey('d$_version'), onNavigate: go),
-      TeamScreen(key: ValueKey('t$_version')),
-      ApprovalsScreen(key: ValueKey('a$_version'), onChanged: _refreshBadges),
-      ManagerTasksScreen(key: ValueKey('k$_version')),
+      ManagerDashboardScreen(key: ValueKey('d${_versions[0]}'), onNavigate: go),
+      TeamScreen(key: ValueKey('t${_versions[1]}')),
+      ApprovalsScreen(
+          key: ValueKey('a${_versions[2]}'), onChanged: _refreshBadges),
+      ManagerTasksScreen(key: ValueKey('k${_versions[3]}')),
       const ProfileScreen(),
     ];
     return Scaffold(
+      endDrawer: AppDrawer(currentTab: _i, onTab: go),
       body: IndexedStack(index: _i, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _i,
@@ -74,7 +84,10 @@ class _ManagerShellState extends State<ManagerShell> {
                 isLabelVisible: s.pendingApprovals > 0,
                 label: Text('${s.pendingApprovals}'),
                 child: const Icon(Icons.fact_check_outlined)),
-            selectedIcon: const Icon(Icons.fact_check_rounded),
+            selectedIcon: Badge(
+                isLabelVisible: s.pendingApprovals > 0,
+                label: Text('${s.pendingApprovals}'),
+                child: const Icon(Icons.fact_check_rounded)),
             label: 'Tasdiqlash',
           ),
           const NavigationDestination(

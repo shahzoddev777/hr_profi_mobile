@@ -15,6 +15,9 @@ import '../../features/camera/domain/usecases/camera_usecases.dart';
 import '../../features/checklists/data/datasources/checklist_data_source.dart';
 import '../../features/checklists/data/repositories/checklist_repository_impl.dart';
 import '../../features/checklists/domain/usecases/checklist_usecases.dart';
+import '../../features/hr/data/datasources/hr_data_source.dart';
+import '../../features/hr/data/repositories/hr_repository_impl.dart';
+import '../../features/hr/domain/usecases/hr_usecases.dart';
 import '../../features/library/data/datasources/library_data_source.dart';
 import '../../features/library/data/repositories/library_repository_impl.dart';
 import '../../features/library/domain/usecases/library_usecases.dart';
@@ -38,6 +41,7 @@ class AppDependencies {
   final TeamUseCases team;
   final ApprovalUseCases approvals;
   final CameraUseCases phoneCamera;
+  final HrUseCases hr;
 
   const AppDependencies({
     required this.auth,
@@ -49,6 +53,7 @@ class AppDependencies {
     required this.team,
     required this.approvals,
     required this.phoneCamera,
+    required this.hr,
   });
 
   factory AppDependencies.api(ApiClient api) {
@@ -68,6 +73,7 @@ class AppDependencies {
           ApprovalUseCases(ApprovalRepositoryImpl(ApprovalApiDataSource(api))),
       phoneCamera:
           CameraUseCases(CameraRepositoryImpl(CameraApiDataSource(api))),
+      hr: HrUseCases(HrRepositoryImpl(HrApiDataSource(api))),
     );
   }
 
@@ -88,6 +94,7 @@ class AppDependencies {
           ApprovalRepositoryImpl(ApprovalDemoDataSource(store))),
       phoneCamera:
           CameraUseCases(CameraRepositoryImpl(CameraDemoDataSource(store))),
+      hr: HrUseCases(HrRepositoryImpl(HrDemoDataSource(store))),
     );
   }
 }

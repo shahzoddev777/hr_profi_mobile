@@ -29,6 +29,12 @@ class _AttendanceIssueFormState extends State<AttendanceIssueForm> {
   final _comment = TextEditingController();
   bool _busy = false;
 
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit() async {
     if (_comment.text.trim().length < 5) {
       toast(context, 'Izohni batafsil yozing', error: true);

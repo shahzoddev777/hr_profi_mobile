@@ -23,15 +23,17 @@ class NotificationsScreen extends StatelessWidget {
       body: AsyncView<List<AppNotification>>(
         load: () async {
           final l = await context.notifications.list();
-          if (context.mounted)
+          if (context.mounted) {
             context.session.setBadges(unread: l.where((e) => !e.read).length);
+          }
           return l;
         },
         builder: (context, items, reload) {
-          if (items.isEmpty)
+          if (items.isEmpty) {
             return const EmptyState(
                 icon: Icons.notifications_off_outlined,
                 title: "Hozircha bildirishnoma yo'q");
+          }
           final today =
               items.where((e) => sameDay(e.createdAt, DateTime.now())).toList();
           final older = items
@@ -48,8 +50,16 @@ class NotificationsScreen extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: () async {
-                          for (final n in items.where((e) => !e.read)) {
-                            await context.notifications.markRead(n.id);
+                          final uc = context.notifications;
+                          try {
+                            await Future.wait([
+                              for (final n in items.where((e) => !e.read))
+                                uc.markRead(n.id)
+                            ]);
+                          } catch (e) {
+                            if (context.mounted) {
+                              toast(context, errorText(e), error: true);
+                            }
                           }
                           await reload();
                         },
@@ -83,7 +93,13 @@ class NotificationsScreen extends StatelessWidget {
             onTap: list[i].read
                 ? null
                 : () async {
-                    await context.notifications.markRead(list[i].id);
+                    try {
+                      await context.notifications.markRead(list[i].id);
+                    } catch (e) {
+                      if (context.mounted) {
+                        toast(context, errorText(e), error: true);
+                      }
+                    }
                     await reload();
                   },
             child: Padding(

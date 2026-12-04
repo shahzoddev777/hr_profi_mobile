@@ -55,17 +55,18 @@ String relative(DateTime d) {
   final now = DateTime.now();
   final diff = now.difference(d);
   if (diff.isNegative) {
-    final ahead = d.difference(now);
     if (sameDay(d, now)) return 'bugun ${hm(d)}';
-    if (ahead.inDays < 1 || sameDay(d, now.add(const Duration(days: 1))))
+    if (sameDay(d, now.add(const Duration(days: 1)))) {
       return 'ertaga ${hm(d)}';
+    }
     return '${dayMonth(d)} ${hm(d)}';
   }
   if (diff.inMinutes < 1) return 'hozirgina';
   if (diff.inMinutes < 60) return '${diff.inMinutes} daq oldin';
   if (sameDay(d, now)) return 'bugun ${hm(d)}';
-  if (sameDay(d, now.subtract(const Duration(days: 1))))
+  if (sameDay(d, now.subtract(const Duration(days: 1)))) {
     return 'kecha ${hm(d)}';
+  }
   return '${dayMonth(d)} ${hm(d)}';
 }
 

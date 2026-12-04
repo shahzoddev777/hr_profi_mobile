@@ -28,6 +28,13 @@ class _TaskCreateScreenState extends State<TaskCreateScreen> {
   };
   bool _busy = false;
 
+  @override
+  void dispose() {
+    _title.dispose();
+    _desc.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickDeadline() async {
     final d = await showDatePicker(
       context: context,
@@ -38,15 +45,21 @@ class _TaskCreateScreenState extends State<TaskCreateScreen> {
     if (d == null || !mounted) return;
     final t = await showTimePicker(
         context: context, initialTime: const TimeOfDay(hour: 18, minute: 0));
+    if (!mounted) return;
     setState(() => _deadline =
         DateTime(d.year, d.month, d.day, t?.hour ?? 18, t?.minute ?? 0));
   }
 
   Future<void> _submit() async {
-    if (_title.text.trim().isEmpty)
+    if (_title.text.trim().isEmpty) {
       return toast(context, 'Sarlavhani kiriting', error: true);
-    if (_assignees.isEmpty)
+    }
+    if (_assignees.isEmpty) {
       return toast(context, "Kamida bitta mas'ul tanlang", error: true);
+    }
+    if (_deadline != null && _deadline!.isBefore(DateTime.now())) {
+      return toast(context, "Muddat o'tib ketgan vaqt bo'lmasin", error: true);
+    }
     setState(() => _busy = true);
     try {
       await context.tasks.create(

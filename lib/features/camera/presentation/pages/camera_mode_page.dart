@@ -23,30 +23,47 @@ class _CameraModeScreenState extends State<CameraModeScreen> {
   CameraPairing? _pairing;
   bool _scanning = false;
   final _code = TextEditingController();
+  bool _pairingBusy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
 
   Future<void> _pair(String code) async {
     // QR ichida havola bo'ladi: oxirgi qismini kod sifatida olamiz.
-    final c = code.trim().split('/').where((e) => e.isNotEmpty).last;
+    final parts = code.trim().split('/').where((e) => e.isNotEmpty);
+    if (parts.isEmpty) {
+      toast(context, 'Havola yoki kodni kiriting', error: true);
+      return;
+    }
+    if (_pairingBusy) return;
+    _pairingBusy = true;
     try {
-      final p = await context.phoneCamera.pair(c);
+      final p = await context.phoneCamera.pair(parts.last);
       if (mounted) setState(() => _pairing = p);
     } catch (e) {
       if (mounted) toast(context, errorText(e), error: true);
+    } finally {
+      _pairingBusy = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_pairing != null)
+    if (_pairing != null) {
       return _LiveCamera(
           pairing: _pairing!, onStop: () => setState(() => _pairing = null));
+    }
     if (_scanning) {
       return Scaffold(
         appBar: AppBar(title: const Text('QR kodni skanerlang')),
         body: MobileScanner(
           onDetect: (cap) {
             final v = cap.barcodes.firstOrNull?.rawValue;
-            if (v == null) return;
+            // Skaner bir QR ni ketma-ket bir necha marta topadi: faqat birinchisi.
+            if (v == null || !_scanning) return;
             setState(() => _scanning = false);
             _pair(v);
           },
@@ -159,17 +176,27 @@ class _LiveCameraState extends State<_LiveCamera> {
           .clamp(0, _cams.length - 1));
       _timer = Timer.periodic(interval, (_) => _tick());
     } catch (e) {
-      setState(() => _error = 'Kameraga ruxsat berilmadi yoki kamera band: $e');
+      if (mounted) {
+        setState(
+            () => _error = 'Kameraga ruxsat berilmadi yoki kamera band: $e');
+      }
     }
   }
 
   Future<void> _open(int i) async {
-    await _ctrl?.dispose();
+    final old = _ctrl;
+    _ctrl = null;
+    if (mounted) setState(() {});
+    await old?.dispose();
     _camIndex = i;
     final c =
         CameraController(_cams[i], ResolutionPreset.medium, enableAudio: false);
     await c.initialize();
-    if (mounted) setState(() => _ctrl = c);
+    if (!mounted) {
+      await c.dispose(); // sahifa yopilgan — kamerani bo'shatamiz
+      return;
+    }
+    setState(() => _ctrl = c);
   }
 
   Future<void> _tick() async {
@@ -248,7 +275,14 @@ class _LiveCameraState extends State<_LiveCamera> {
                     style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white38)),
-                    onPressed: () => _open((_camIndex + 1) % _cams.length),
+                    onPressed: _ctrl == null
+                        ? null
+                        : () => _open((_camIndex + 1) % _cams.length)
+                            .catchError((Object e) {
+                          if (mounted) {
+                            setState(() => _error = 'Kamera almashmadi: $e');
+                          }
+                        }),
                     icon: const Icon(Icons.cameraswitch_outlined),
                     label: const Text('Almashtirish'),
                   ),

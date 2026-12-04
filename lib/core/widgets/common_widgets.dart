@@ -252,6 +252,82 @@ class HeroHeader extends StatelessWidget {
           shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)));
 }
 
+/// Gradientli sarlavhadagi shaffof tugma (bildirishnoma, menyu).
+class HeaderIconButton extends StatelessWidget {
+  final IconData icon;
+  final int badge;
+  final String? tooltip;
+  final VoidCallback onTap;
+  const HeaderIconButton(
+      {super.key,
+      required this.icon,
+      required this.onTap,
+      this.badge = 0,
+      this.tooltip});
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Material(
+      color: Colors.white.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Badge(
+              isLabelVisible: badge > 0,
+              label: Text('$badge'),
+              child: Icon(icon, color: Colors.white)),
+        ),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+}
+
+/// Bosh sahifa sarlavhasidagi ☰ tugma: shell dagi yon menyuni ochadi.
+class MenuHeaderButton extends StatelessWidget {
+  const MenuHeaderButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => HeaderIconButton(
+        icon: Icons.menu_rounded,
+        tooltip: 'Menyu',
+        onTap: () => Scaffold.of(context).openEndDrawer(),
+      );
+}
+
+/// Gradientli kichik karta (sahifa ichidagi ajratilgan blok).
+class HeroCard extends StatelessWidget {
+  final Widget child;
+  final Color color;
+  final EdgeInsetsGeometry padding;
+  const HeroCard(
+      {super.key,
+      required this.child,
+      required this.color,
+      this.padding = const EdgeInsets.all(18)});
+
+  @override
+  Widget build(BuildContext context) {
+    final hsl = HSLColor.fromColor(color);
+    final dark =
+        hsl.withLightness((hsl.lightness - 0.12).clamp(0.0, 1.0)).toColor();
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Tokens.radius),
+        gradient: LinearGradient(
+            colors: [color, dark],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight),
+      ),
+      child: child,
+    );
+  }
+}
+
 class ProgressRing extends StatelessWidget {
   final double value;
   final double size;
@@ -420,8 +496,9 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading && _data == null)
+    if (_loading && _data == null) {
       return const Center(child: CircularProgressIndicator());
+    }
     if (_error != null && _data == null) {
       final msg = _error is ApiException
           ? (_error as ApiException).userMessage

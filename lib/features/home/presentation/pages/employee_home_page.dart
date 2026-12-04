@@ -136,20 +136,26 @@ class _HomeBodyState extends State<_HomeBody> {
                             color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 13)),
                     Text(u.fullName.split(' ').first,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 20,
                             fontWeight: FontWeight.w800)),
                   ]),
             ),
-            _HeaderIcon(
+            const SizedBox(width: 8),
+            HeaderIconButton(
               icon: Icons.notifications_none_rounded,
+              tooltip: 'Bildirishnomalar',
               badge: s.unreadNotifications,
               onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                       builder: (_) => const NotificationsScreen())),
             ),
+            const SizedBox(width: 8),
+            const MenuHeaderButton(),
           ]),
           const SizedBox(height: 18),
           Text(fullDate(now),
@@ -294,31 +300,6 @@ class _HomeBodyState extends State<_HomeBody> {
       ),
     ]);
   }
-}
-
-class _HeaderIcon extends StatelessWidget {
-  final IconData icon;
-  final int badge;
-  final VoidCallback onTap;
-  const _HeaderIcon(
-      {required this.icon, required this.badge, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Badge(
-                isLabelVisible: badge > 0,
-                label: Text('$badge'),
-                child: Icon(icon, color: Colors.white)),
-          ),
-        ),
-      );
 }
 
 class _AttendanceCard extends StatelessWidget {

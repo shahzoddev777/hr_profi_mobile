@@ -26,6 +26,14 @@ class _LoginScreenState extends State<LoginScreen> {
     _server.text = context.session.serverUrl;
   }
 
+  @override
+  void dispose() {
+    _server.dispose();
+    _login.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit() async {
     if (_login.text.trim().isEmpty || _password.text.isEmpty) {
       toast(context, 'Login va parolni kiriting', error: true);
@@ -46,7 +54,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _demo(UserRole role) async {
     setState(() => _busy = true);
-    await context.session.loginDemo(role);
+    try {
+      await context.session.loginDemo(role);
+    } catch (e) {
+      if (mounted) {
+        toast(context, errorText(e), error: true);
+        setState(() => _busy = false);
+      }
+    }
   }
 
   @override

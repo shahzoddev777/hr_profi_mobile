@@ -86,11 +86,13 @@ class ChecklistScreen extends StatelessWidget {
                                 try {
                                   await context.checklists.submit(c);
                                   setState(() {});
-                                  if (context.mounted)
+                                  if (context.mounted) {
                                     toast(context, 'Chek-list yuborildi');
+                                  }
                                 } catch (e) {
-                                  if (context.mounted)
+                                  if (context.mounted) {
                                     toast(context, errorText(e), error: true);
+                                  }
                                 }
                               },
                               child: const Text('Yuborish'),

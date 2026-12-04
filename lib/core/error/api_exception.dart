@@ -19,8 +19,9 @@ class ApiException implements Exception {
       case 'rate_limited':
         return "So'rovlar juda ko'p. Bir daqiqadan keyin urinib ko'ring.";
     }
-    if (status == 401)
+    if (status == 401) {
       return "Login yoki parol noto'g'ri, yoki sessiya tugagan.";
+    }
     if (status == 0) return "Serverga ulanib bo'lmadi. Internetni tekshiring.";
     return message;
   }

@@ -10,6 +10,7 @@ import '../../features/auth/domain/entities/user_profile.dart';
 import '../../features/auth/domain/entities/user_role.dart';
 import '../../features/camera/domain/usecases/camera_usecases.dart';
 import '../../features/checklists/domain/usecases/checklist_usecases.dart';
+import '../../features/hr/domain/usecases/hr_usecases.dart';
 import '../../features/library/domain/usecases/library_usecases.dart';
 import '../../features/notifications/domain/usecases/notification_usecases.dart';
 import '../../features/tasks/domain/usecases/task_usecases.dart';
@@ -68,6 +69,13 @@ class AppSession extends ChangeNotifier {
       {required String server,
       required String username,
       required String password}) async {
+    // "hr-profi.uz" deb yozilsa ham ishlasin: sxema bo'lmasa https qo'shamiz.
+    var url = server.trim();
+    if (url.isEmpty) url = serverUrl;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+    }
+    server = url;
     final next = AppDependencies.api(_client(server));
     final nextMeta = await next.auth.meta();
     final nextUser = await next.auth.login(username, password);
@@ -90,7 +98,10 @@ class AppSession extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await deps?.auth.logout();
+    // Internet yo'q yoki server xato bersa ham foydalanuvchi tizimdan chiqa olsin.
+    try {
+      await deps?.auth.logout();
+    } catch (_) {}
     deps = null;
     user = null;
     isDemo = false;
@@ -134,4 +145,5 @@ extension SessionX on BuildContext {
   TeamUseCases get team => session.deps!.team;
   ApprovalUseCases get approvals => session.deps!.approvals;
   CameraUseCases get phoneCamera => session.deps!.phoneCamera;
+  HrUseCases get hr => session.deps!.hr;
 }

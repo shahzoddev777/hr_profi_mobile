@@ -8,6 +8,16 @@ import '../../../camera/presentation/pages/camera_mode_page.dart';
 import '../../../checklists/presentation/pages/checklist_page.dart';
 import '../../../library/presentation/pages/documents_page.dart';
 
+/// Ish staji: "2 yil 3 oy", "5 oy", "1 oydan kam".
+String _tenure(DateTime hired) {
+  final now = DateTime.now();
+  var months = (now.year - hired.year) * 12 + now.month - hired.month;
+  if (now.day < hired.day) months--;
+  if (months < 1) return '1 oydan kam';
+  final y = months ~/ 12, m = months % 12;
+  return [if (y > 0) '$y yil', if (m > 0) '$m oy'].join(' ');
+}
+
 /// Profil: xodim va rahbar uchun alohida bo'limlar bilan.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,9 +27,7 @@ class ProfileScreen extends StatelessWidget {
     final s = SessionScope.of(context);
     final u = s.user!;
     final primary = Theme.of(context).colorScheme.primary;
-    final years = u.hiredAt == null
-        ? null
-        : DateTime.now().difference(u.hiredAt!).inDays ~/ 30;
+    final tenure = u.hiredAt == null ? null : _tenure(u.hiredAt!);
 
     return Scaffold(
       body: ListView(padding: EdgeInsets.zero, children: [
@@ -147,7 +155,7 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.event_available_outlined,
                       label: 'Ishga kirgan',
                       value:
-                          '${dmy(u.hiredAt!)}${years != null ? ' · $years oy' : ''}'),
+                          '${dmy(u.hiredAt!)}${tenure != null ? ' · $tenure' : ''}'),
               ]),
             ),
             const SectionTitle('Bo\'limlar'),
@@ -210,14 +218,14 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () async {
                     final ok = await showDialog<bool>(
                       context: context,
-                      builder: (_) => AlertDialog(
+                      builder: (dialog) => AlertDialog(
                         title: const Text('Tizimdan chiqasizmi?'),
                         actions: [
                           TextButton(
-                              onPressed: () => Navigator.pop(context, false),
+                              onPressed: () => Navigator.pop(dialog, false),
                               child: const Text('Bekor')),
                           FilledButton(
-                              onPressed: () => Navigator.pop(context, true),
+                              onPressed: () => Navigator.pop(dialog, true),
                               child: const Text('Chiqish')),
                         ],
                       ),

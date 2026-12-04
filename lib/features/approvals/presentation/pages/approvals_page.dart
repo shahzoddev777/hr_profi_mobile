@@ -56,8 +56,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
               ]),
         ),
       );
-      if (ok != true) return;
+      // Controller ni bu yerda dispose qilmaymiz: oyna yopilish animatsiyasida
+      // TextField hali uni ishlatadi.
       comment = c.text.trim();
+      if (ok != true) return;
+      if (comment.isEmpty) {
+        if (mounted) toast(context, 'Rad etish sababini yozing', error: true);
+        return;
+      }
     }
     try {
       if (!mounted) return;

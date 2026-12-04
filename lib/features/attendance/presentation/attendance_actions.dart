@@ -12,16 +12,25 @@ Future<AttendanceDay?> markAttendance(BuildContext context,
   final s = context.session;
   final u = s.user!;
   Position? pos;
+  var why = "Joylashuvni aniqlab bo'lmadi. Qayta urinib ko'ring.";
   try {
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied)
-      perm = await Geolocator.requestPermission();
-    if (perm == LocationPermission.always ||
-        perm == LocationPermission.whileInUse) {
-      pos = await Geolocator.getCurrentPosition(
-              locationSettings:
-                  const LocationSettings(accuracy: LocationAccuracy.high))
-          .timeout(const Duration(seconds: 12));
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      why = "Telefonda GPS (joylashuv) o'chiq. Uni yoqing.";
+    } else {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.deniedForever) {
+        why = "Joylashuvga ruxsat berilmagan. Sozlamalardan ruxsat bering.";
+      } else if (perm == LocationPermission.denied) {
+        why = "Davomat uchun joylashuvga ruxsat kerak.";
+      } else {
+        pos = await Geolocator.getCurrentPosition(
+                locationSettings:
+                    const LocationSettings(accuracy: LocationAccuracy.high))
+            .timeout(const Duration(seconds: 12));
+      }
     }
   } catch (_) {}
 
@@ -29,8 +38,7 @@ Future<AttendanceDay?> markAttendance(BuildContext context,
   final demo = s.isDemo;
 
   if (pos == null && !demo) {
-    toast(context, "Joylashuvni aniqlab bo'lmadi. GPS va ruxsatni yoqing.",
-        error: true);
+    toast(context, why, error: true);
     return null;
   }
   if (pos != null && u.branchLat != null && u.branchLng != null && !demo) {
@@ -39,7 +47,7 @@ Future<AttendanceDay?> markAttendance(BuildContext context,
     if (d > u.branchRadiusM) {
       await showDialog<void>(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (dialog) => AlertDialog(
           icon: const Icon(Icons.location_off_outlined, size: 36),
           title: const Text('Filial hududidan tashqaridasiz'),
           content: Text(
@@ -47,7 +55,7 @@ Future<AttendanceDay?> markAttendance(BuildContext context,
               "Agar filialda bo'lsangiz, \"Davomat muammosi\" so'rovini yuboring."),
           actions: [
             FilledButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pop(dialog),
                 child: const Text('Tushunarli'))
           ],
         ),
@@ -60,16 +68,16 @@ Future<AttendanceDay?> markAttendance(BuildContext context,
     // F32: ketishni tasdiqlash dialogi
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialog) => AlertDialog(
         title: const Text('Ishdan ketishni belgilaysizmi?'),
         content: const Text(
             'Smena tugaganini tasdiqlang. Keyin bugungi davomatni o\'zgartirib bo\'lmaydi.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(dialog, false),
               child: const Text('Bekor')),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(dialog, true),
               child: const Text('Ha, ketdim')),
         ],
       ),

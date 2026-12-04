@@ -230,10 +230,11 @@ class _MonthGrid extends StatelessWidget {
               final rec = days.where((e) => sameDay(e.date, date)).firstOrNull;
               final isToday = sameDay(date, now);
               Color? bg;
-              if (rec != null)
+              if (rec != null) {
                 bg = rec.absent
                     ? Tokens.danger
                     : (rec.isLate ? Tokens.warning : Tokens.success);
+              }
               return Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(

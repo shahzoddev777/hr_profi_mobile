@@ -61,6 +61,13 @@ class ManagerDashboardScreen extends StatelessWidget {
         color: primary,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                  color: Colors.white, borderRadius: BorderRadius.circular(17)),
+              child: Avatar(u.initials, size: 46, color: primary),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,37 +77,33 @@ class ManagerDashboardScreen extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 13)),
                     Text(u.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 20,
                             fontWeight: FontWeight.w800)),
                     const SizedBox(height: 2),
                     Text('${u.roleTitle} · ${u.managedBranches.length} filial',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.75),
                             fontSize: 13)),
                   ]),
             ),
-            Material(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const NotificationsScreen())),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Badge(
-                    isLabelVisible: s.unreadNotifications > 0,
-                    label: Text('${s.unreadNotifications}'),
-                    child: const Icon(Icons.notifications_none_rounded,
-                        color: Colors.white),
-                  ),
-                ),
-              ),
+            const SizedBox(width: 8),
+            HeaderIconButton(
+              icon: Icons.notifications_none_rounded,
+              tooltip: 'Bildirishnomalar',
+              badge: s.unreadNotifications,
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen())),
             ),
+            const SizedBox(width: 8),
+            const MenuHeaderButton(),
           ]),
           const SizedBox(height: 22),
           Row(children: [
