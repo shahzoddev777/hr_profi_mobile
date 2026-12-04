@@ -6,7 +6,7 @@ import '../../features/home/presentation/pages/manager_dashboard_page.dart';
 import '../../features/tasks/presentation/pages/manager_tasks_page.dart';
 import '../../features/team/presentation/pages/team_page.dart';
 import '../session/app_session.dart';
-import 'app_drawer.dart';
+import 'responsive_shell.dart';
 
 /// Rahbar profili: Panel · Jamoa · Tasdiqlash · Topshiriqlar · Profil
 class ManagerShell extends StatefulWidget {
@@ -64,42 +64,39 @@ class _ManagerShellState extends State<ManagerShell> {
       ManagerTasksScreen(key: ValueKey('k${_versions[3]}')),
       const ProfileScreen(),
     ];
-    return Scaffold(
-      drawer: AppDrawer(currentTab: _i, onTab: go),
-      body: IndexedStack(index: _i, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _i,
-        onDestinationSelected: go,
-        destinations: [
-          const NavigationDestination(
-              icon: Icon(Icons.space_dashboard_outlined),
-              selectedIcon: Icon(Icons.space_dashboard_rounded),
-              label: 'Panel'),
-          const NavigationDestination(
-              icon: Icon(Icons.groups_2_outlined),
-              selectedIcon: Icon(Icons.groups_2_rounded),
-              label: 'Jamoa'),
-          NavigationDestination(
-            icon: Badge(
-                isLabelVisible: s.pendingApprovals > 0,
-                label: Text('${s.pendingApprovals}'),
-                child: const Icon(Icons.fact_check_outlined)),
-            selectedIcon: Badge(
-                isLabelVisible: s.pendingApprovals > 0,
-                label: Text('${s.pendingApprovals}'),
-                child: const Icon(Icons.fact_check_rounded)),
-            label: 'Tasdiqlash',
-          ),
-          const NavigationDestination(
-              icon: Icon(Icons.assignment_outlined),
-              selectedIcon: Icon(Icons.assignment_rounded),
-              label: 'Topshiriqlar'),
-          const NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profil'),
-        ],
-      ),
+    return ResponsiveShell(
+      index: _i,
+      pages: pages,
+      onTab: go,
+      destinations: [
+        const NavigationDestination(
+            icon: Icon(Icons.space_dashboard_outlined),
+            selectedIcon: Icon(Icons.space_dashboard_rounded),
+            label: 'Panel'),
+        const NavigationDestination(
+            icon: Icon(Icons.groups_2_outlined),
+            selectedIcon: Icon(Icons.groups_2_rounded),
+            label: 'Jamoa'),
+        NavigationDestination(
+          icon: Badge(
+              isLabelVisible: s.pendingApprovals > 0,
+              label: Text('${s.pendingApprovals}'),
+              child: const Icon(Icons.fact_check_outlined)),
+          selectedIcon: Badge(
+              isLabelVisible: s.pendingApprovals > 0,
+              label: Text('${s.pendingApprovals}'),
+              child: const Icon(Icons.fact_check_rounded)),
+          label: 'Tasdiqlash',
+        ),
+        const NavigationDestination(
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment_rounded),
+            label: 'Topshiriqlar'),
+        const NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profil'),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../features/attendance/presentation/pages/attendance_page.dart';
@@ -6,7 +7,7 @@ import '../../features/attendance/presentation/pages/verify_workplace_page.dart'
 import '../../features/home/presentation/pages/employee_home_page.dart';
 import '../../features/tasks/presentation/pages/employee_tasks_page.dart';
 import '../session/app_session.dart';
-import 'app_drawer.dart';
+import 'responsive_shell.dart';
 
 /// Xodim profili: Asosiy · Davomat · Topshiriqlar · Tasdiq · Profil
 class EmployeeShell extends StatefulWidget {
@@ -16,8 +17,11 @@ class EmployeeShell extends StatefulWidget {
   State<EmployeeShell> createState() => _EmployeeShellState();
 }
 
+/// Web'da birinchi bo'lib ish joyini tasdiqlash sahifasi ochiladi.
+const _kStartTab = kIsWeb ? 3 : 0;
+
 class _EmployeeShellState extends State<EmployeeShell> {
-  int _i = 0;
+  int _i = _kStartTab;
 
   /// Har bir tab o'z versiyasiga ega: tabga qaytilganda faqat o'sha sahifa
   /// qayta yuklanadi (masalan, bosh sahifada "Keldim" bosilgach Davomat yangilanadi).
@@ -57,35 +61,32 @@ class _EmployeeShellState extends State<EmployeeShell> {
       VerifyWorkplacePage(key: ValueKey('v${_versions[3]}'), active: _i == 3),
       const ProfileScreen(),
     ];
-    return Scaffold(
-      drawer: AppDrawer(currentTab: _i, onTab: go),
-      body: IndexedStack(index: _i, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _i,
-        onDestinationSelected: go,
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Asosiy'),
-          NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Davomat'),
-          NavigationDestination(
-              icon: Icon(Icons.task_alt_outlined),
-              selectedIcon: Icon(Icons.task_alt_rounded),
-              label: 'Topshiriqlar'),
-          NavigationDestination(
-              icon: Icon(Icons.face_retouching_natural_outlined),
-              selectedIcon: Icon(Icons.face_retouching_natural),
-              label: 'Tasdiq'),
-          NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profil'),
-        ],
-      ),
+    return ResponsiveShell(
+      index: _i,
+      pages: pages,
+      onTab: go,
+      destinations: const [
+        NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Asosiy'),
+        NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month_rounded),
+            label: 'Davomat'),
+        NavigationDestination(
+            icon: Icon(Icons.task_alt_outlined),
+            selectedIcon: Icon(Icons.task_alt_rounded),
+            label: 'Topshiriqlar'),
+        NavigationDestination(
+            icon: Icon(Icons.face_retouching_natural_outlined),
+            selectedIcon: Icon(Icons.face_retouching_natural),
+            label: 'Tasdiq'),
+        NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profil'),
+      ],
     );
   }
 }

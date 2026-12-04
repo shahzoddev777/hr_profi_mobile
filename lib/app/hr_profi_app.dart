@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
@@ -28,6 +29,14 @@ class HrProfiApp extends StatelessWidget {
       title: s.meta.brandName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(s.meta.primary, s.meta.accent),
+      // Web/noutbukda gorizontal ro'yxatlarni (filtr chiplari) sichqoncha
+      // bilan ham surish mumkin bo'lsin.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      }),
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: KeyedSubtree(key: ValueKey(s.user?.id ?? -1), child: home),

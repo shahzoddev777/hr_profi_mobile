@@ -17,6 +17,7 @@ class FaceVerifyPage extends StatefulWidget {
 
 class _FaceVerifyPageState extends State<FaceVerifyPage> {
   CameraController? _camera;
+
   /// Faqat telefonda kamera ochilganda yaratiladi: veb/desktopda ML Kit
   /// plagini yo'q, `close()` chaqirilsa ilova xato beradi.
   FaceDetector? _detectorOrNull;
@@ -45,7 +46,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
 
   bool get _mobileCamera =>
       !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   bool _closed = false;
 
@@ -61,7 +63,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
 
   Future<void> _open() async {
     if (widget.demo && !_mobileCamera) {
-      setState(() => _status = 'Demo rejim: pastdagi tugma bilan yuzni tasdiqlang');
+      setState(
+          () => _status = 'Demo rejim: pastdagi tugma bilan yuzni tasdiqlang');
       return;
     }
     try {
@@ -79,9 +82,10 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
         front,
         ResolutionPreset.medium,
         enableAudio: false,
-        imageFormatGroup: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-            ? ImageFormatGroup.nv21
-            : ImageFormatGroup.bgra8888,
+        imageFormatGroup:
+            !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+                ? ImageFormatGroup.nv21
+                : ImageFormatGroup.bgra8888,
       );
       await controller.initialize();
       if (!mounted) {
@@ -93,7 +97,9 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
       await controller.startImageStream(_onFrame);
       if (mounted) setState(() {});
     } catch (e) {
-      if (mounted) setState(() => _error = 'Kameraga ruxsat berilmadi yoki kamera band');
+      if (mounted) {
+        setState(() => _error = 'Kameraga ruxsat berilmadi yoki kamera band');
+      }
     }
   }
 
@@ -111,7 +117,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
       setState(() {
         if (ok) {
           _hits++;
-          _status = _hits >= _neededHits ? 'Yuz aniqlandi' : 'Yuzni qimirlatmang…';
+          _status =
+              _hits >= _neededHits ? 'Yuz aniqlandi' : 'Yuzni qimirlatmang…';
         } else {
           _hits = 0;
           _status = faces.isEmpty
@@ -139,15 +146,19 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
     if (face.boundingBox.width < imageWidth * 0.22) return false;
     final left = face.leftEyeOpenProbability;
     final right = face.rightEyeOpenProbability;
-    if (left != null && right != null && (left < 0.4 || right < 0.4)) return false;
+    if (left != null && right != null && (left < 0.4 || right < 0.4)) {
+      return false;
+    }
     return true;
   }
 
   InputImage? _toInput(CameraImage image, CameraDescription camera) {
-    final rotation = InputImageRotationValue.fromRawValue(camera.sensorOrientation);
+    final rotation =
+        InputImageRotationValue.fromRawValue(camera.sensorOrientation);
     if (rotation == null) return null;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      final bytes = image.format.group == ImageFormatGroup.nv21 && image.planes.length == 1
+      final bytes = image.format.group == ImageFormatGroup.nv21 &&
+              image.planes.length == 1
           ? image.planes.first.bytes
           : _yuvToNv21(image);
       return InputImage.fromBytes(
@@ -160,7 +171,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
         ),
       );
     }
-    final format = InputImageFormatValue.fromRawValue(image.format.raw) ?? InputImageFormat.bgra8888;
+    final format = InputImageFormatValue.fromRawValue(image.format.raw) ??
+        InputImageFormat.bgra8888;
     return InputImage.fromBytes(
       bytes: image.planes.first.bytes,
       metadata: InputImageMetadata(
@@ -225,10 +237,14 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                  Text(_error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white)),
                   if (widget.demo) ...[
                     const SizedBox(height: 20),
-                    FilledButton(onPressed: _acceptDemo, child: const Text('Demo: yuz tasdiqlandi')),
+                    FilledButton(
+                        onPressed: _acceptDemo,
+                        child: const Text('Demo: yuz tasdiqlandi')),
                   ],
                 ]),
               ),
@@ -237,9 +253,12 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
               if (cam != null && cam.value.isInitialized)
                 CameraPreview(cam)
               else if (widget.demo && !_mobileCamera)
-                const Center(child: Icon(Icons.face_retouching_natural, color: Colors.white, size: 120))
+                const Center(
+                    child: Icon(Icons.face_retouching_natural,
+                        color: Colors.white, size: 120))
               else
-                const Center(child: CircularProgressIndicator(color: Colors.white)),
+                const Center(
+                    child: CircularProgressIndicator(color: Colors.white)),
               Center(
                 child: Container(
                   width: 260,
@@ -247,7 +266,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(180),
                     border: Border.all(
-                      color: _hits >= _neededHits ? Tokens.success : Colors.white,
+                      color:
+                          _hits >= _neededHits ? Tokens.success : Colors.white,
                       width: 3,
                     ),
                   ),
@@ -257,21 +277,36 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
                 left: 16,
                 right: 16,
                 bottom: 28,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
-                    child: Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                child: Center(
+                  child: ConstrainedBox(
+                    // Noutbukda tugma va holat matni ekran bo'ylab cho'zilmasin.
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: Text(_status,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      if (widget.demo) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                              onPressed: _acceptDemo,
+                              child: const Text('Demo: yuz tasdiqlandi')),
+                        ),
+                      ],
+                    ]),
                   ),
-                  if (widget.demo) ...[
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(onPressed: _acceptDemo, child: const Text('Demo: yuz tasdiqlandi')),
-                    ),
-                  ],
-                ]),
+                ),
               ),
             ]),
     );

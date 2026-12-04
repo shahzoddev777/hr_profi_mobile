@@ -16,10 +16,21 @@ import '../session/app_session.dart';
 /// Yon menyu: HR bo'limi modullari va xodim/rahbar bo'limlari.
 /// Bosh sahifaning chap yuqorisidagi menyu tugmasi yoki ekran chetidan
 /// surish bilan chapdan ochiladi.
+///
+/// [docked] — keng ekranda (noutbuk) menyu doimiy panel bo'lib turadi:
+/// yopish tugmasi yo'q, sahifalar esa [onOpenPage] orqali kontent ichida
+/// ochiladi.
 class AppDrawer extends StatefulWidget {
   final int currentTab;
   final void Function(int tab) onTab;
-  const AppDrawer({super.key, required this.currentTab, required this.onTab});
+  final bool docked;
+  final Future<void> Function(WidgetBuilder page)? onOpenPage;
+  const AppDrawer(
+      {super.key,
+      required this.currentTab,
+      required this.onTab,
+      this.docked = false,
+      this.onOpenPage});
 
   @override
   State<AppDrawer> createState() => _AppDrawerState();
@@ -132,43 +143,54 @@ class _AppDrawerState extends State<AppDrawer> {
                 page: (_) => const NotificationsScreen()),
           ];
 
+    final content = SafeArea(
+      child: Column(children: [
+        _Header(
+            brand: s.meta.brandName,
+            isDemo: s.isDemo,
+            closable: !widget.docked),
+        const Divider(height: 1),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+            children: [
+              _tile(
+                  context,
+                  _Entry('home', manager ? 'Bosh dashboard' : 'Bosh sahifa',
+                      Icons.space_dashboard_outlined,
+                      tab: 0),
+                  primary),
+              const _Label("HR BO'LIMI"),
+              for (final e in hrEntries) _tile(context, e, primary),
+              _Label(manager ? 'BOSHQARUV' : 'XODIMLAR'),
+              for (final e in staffEntries) _tile(context, e, primary),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        _Footer(
+          name: u.fullName,
+          role: u.roleTitle,
+          initials: u.initials,
+          onProfile: () => _goTab(context, 4),
+          onLogout: () => _logout(context),
+        ),
+      ]),
+    );
+
+    if (widget.docked) {
+      return Material(
+        color: Colors.white,
+        child: SizedBox(width: 288, child: content),
+      );
+    }
     return Drawer(
       width: (width * 0.84).clamp(280.0, 380.0),
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.horizontal(right: Radius.circular(28))),
-      child: SafeArea(
-        child: Column(children: [
-          _Header(brand: s.meta.brandName, isDemo: s.isDemo),
-          const Divider(height: 1),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
-              children: [
-                _tile(
-                    context,
-                    _Entry('home', manager ? 'Bosh dashboard' : 'Bosh sahifa',
-                        Icons.space_dashboard_outlined,
-                        tab: 0),
-                    primary),
-                const _Label("HR BO'LIMI"),
-                for (final e in hrEntries) _tile(context, e, primary),
-                _Label(manager ? 'BOSHQARUV' : 'XODIMLAR'),
-                for (final e in staffEntries) _tile(context, e, primary),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          _Footer(
-            name: u.fullName,
-            role: u.roleTitle,
-            initials: u.initials,
-            onProfile: () => _goTab(context, 4),
-            onLogout: () => _logout(context),
-          ),
-        ]),
-      ),
+      child: content,
     );
   }
 
@@ -239,13 +261,20 @@ class _AppDrawerState extends State<AppDrawer> {
 
   void _goTab(BuildContext context, int tab) {
     setState(() => _selected = null);
-    Navigator.of(context).pop();
+    if (!widget.docked) Navigator.of(context).pop();
     widget.onTab(tab);
   }
 
   void _openPage(BuildContext context, _Entry e) {
-    final nav = Navigator.of(context);
     setState(() => _selected = e.id);
+    final open = widget.onOpenPage;
+    if (widget.docked && open != null) {
+      open(e.page!).then((_) {
+        if (mounted && _selected == e.id) setState(() => _selected = null);
+      });
+      return;
+    }
+    final nav = Navigator.of(context);
     nav.pop();
     nav.push(MaterialPageRoute(builder: e.page!)).then((_) {
       if (mounted) setState(() => _selected = null);
@@ -275,7 +304,9 @@ class _AppDrawerState extends State<AppDrawer> {
 class _Header extends StatelessWidget {
   final String brand;
   final bool isDemo;
-  const _Header({required this.brand, required this.isDemo});
+  final bool closable;
+  const _Header(
+      {required this.brand, required this.isDemo, this.closable = true});
 
   @override
   Widget build(BuildContext context) {
@@ -325,12 +356,17 @@ class _Header extends StatelessWidget {
                       letterSpacing: 2)),
           ]),
         ),
-        if (isDemo) Pill('DEMO', color: primary),
-        IconButton(
-          tooltip: 'Yopish',
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close_rounded, color: Tokens.inkSoft),
-        ),
+        if (isDemo)
+          Padding(
+            padding: EdgeInsets.only(right: closable ? 0 : 8),
+            child: Pill('DEMO', color: primary),
+          ),
+        if (closable)
+          IconButton(
+            tooltip: 'Yopish',
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded, color: Tokens.inkSoft),
+          ),
       ]),
     );
   }

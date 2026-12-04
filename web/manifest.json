@@ -1,12 +1,12 @@
 {
-    "name": "hr_profi_mobile",
-    "short_name": "hr_profi_mobile",
+    "name": "HR-Profi",
+    "short_name": "HR-Profi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F4F6F9",
+    "theme_color": "#14786A",
+    "description": "HR-Profi: davomat, topshiriqlar va HR bo'limi boshqaruvi.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

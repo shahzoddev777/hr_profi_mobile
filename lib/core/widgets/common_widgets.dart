@@ -218,7 +218,12 @@ class KpiTile extends StatelessWidget {
 class HeroHeader extends StatelessWidget {
   final Widget child;
   final Color color;
-  const HeroHeader({super.key, required this.child, required this.color});
+  final bool rounded;
+  const HeroHeader(
+      {super.key,
+      required this.child,
+      required this.color,
+      this.rounded = true});
 
   @override
   Widget build(BuildContext context) {
@@ -226,12 +231,15 @@ class HeroHeader extends StatelessWidget {
     final dark =
         hsl.withLightness((hsl.lightness - 0.12).clamp(0.0, 1.0)).toColor();
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: LinearGradient(
             colors: [color, dark],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+        borderRadius: rounded
+            ? const BorderRadius.vertical(bottom: Radius.circular(32))
+            : null,
       ),
       child: Stack(children: [
         Positioned(right: -40, top: -30, child: _blob(160)),
@@ -335,16 +343,24 @@ class _GlassButtonState extends State<GlassButton> {
 }
 
 /// Bosh sahifa sarlavhasining chap tomonidagi menyu tugmasi:
-/// shell dagi yon menyuni (chapdan) ochadi.
+/// shell dagi yon menyuni (chapdan) ochadi. Keng ekranda menyu doimiy
+/// ochiq turadi (drawer yo'q) — u holda tugma ko'rsatilmaydi.
 class MenuHeaderButton extends StatelessWidget {
   const MenuHeaderButton({super.key});
 
   @override
-  Widget build(BuildContext context) => GlassButton(
+  Widget build(BuildContext context) {
+    final scaffold = Scaffold.maybeOf(context);
+    if (scaffold == null || !scaffold.hasDrawer) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: GlassButton(
         tooltip: 'Menyu',
-        onTap: () => Scaffold.of(context).openDrawer(),
+        onTap: scaffold.openDrawer,
         child: const _MenuGlyph(),
-      );
+      ),
+    );
+  }
 }
 
 /// Zamonaviy menyu belgisi: uzunligi har xil uchta yumaloq chiziq.
@@ -600,10 +616,13 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
 }
 
 void toast(BuildContext context, String text, {bool error = false}) {
+  // Keng ekranda xabar butun pastki chiziq bo'ylab cho'zilmasin.
+  final wide = MediaQuery.sizeOf(context).width >= 700;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
         content: Text(text),
+        width: wide ? 440 : null,
         backgroundColor: error ? Tokens.danger : Tokens.ink));
 }
 

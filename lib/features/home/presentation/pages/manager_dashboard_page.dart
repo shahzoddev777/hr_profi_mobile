@@ -62,7 +62,6 @@ class ManagerDashboardScreen extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const MenuHeaderButton(),
-            const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
@@ -156,39 +155,46 @@ class ManagerDashboardScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.25,
-              children: [
-                KpiTile(
-                    label: 'Ishda',
-                    value: '${sm.atWork}',
-                    icon: Icons.how_to_reg_rounded,
-                    color: Tokens.success,
-                    onTap: () => onNavigate(1)),
-                KpiTile(
-                    label: 'Kechikkan',
-                    value: '${sm.late}',
-                    icon: Icons.timer_outlined,
-                    color: Tokens.warning,
-                    onTap: () => onNavigate(1)),
-                KpiTile(
-                    label: 'Kelmagan',
-                    value: '${sm.absent}',
-                    icon: Icons.person_off_outlined,
-                    color: Tokens.danger,
-                    onTap: () => onNavigate(1)),
-                KpiTile(
-                    label: 'Tasdiq kutmoqda',
-                    value: '${sm.pendingApprovals}',
-                    icon: Icons.fact_check_outlined,
-                    color: Tokens.info,
-                    onTap: () => onNavigate(2)),
-              ],
+            LayoutBuilder(
+              builder: (context, c) {
+                // Keng ekranda 4 ta KPI bir qatorda: kartalar cho'zilib,
+                // ikonkalar va raqamlar haddan katta ko'rinmasin.
+                final cols = c.maxWidth >= 640 ? 4 : 2;
+                return GridView.count(
+                  crossAxisCount: cols,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: cols == 4 ? 1.35 : 1.25,
+                  children: [
+                    KpiTile(
+                        label: 'Ishda',
+                        value: '${sm.atWork}',
+                        icon: Icons.how_to_reg_rounded,
+                        color: Tokens.success,
+                        onTap: () => onNavigate(1)),
+                    KpiTile(
+                        label: 'Kechikkan',
+                        value: '${sm.late}',
+                        icon: Icons.timer_outlined,
+                        color: Tokens.warning,
+                        onTap: () => onNavigate(1)),
+                    KpiTile(
+                        label: 'Kelmagan',
+                        value: '${sm.absent}',
+                        icon: Icons.person_off_outlined,
+                        color: Tokens.danger,
+                        onTap: () => onNavigate(1)),
+                    KpiTile(
+                        label: 'Tasdiq kutmoqda',
+                        value: '${sm.pendingApprovals}',
+                        icon: Icons.fact_check_outlined,
+                        color: Tokens.info,
+                        onTap: () => onNavigate(2)),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: Tokens.gap),
             Row(children: [

@@ -47,6 +47,9 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
   @override
   void initState() {
     super.initState();
+    // Brauzerda yuz va barmoq izi faqat demo'da ishlaydi: haqiqiy
+    // akkauntda QR'ni oldindan tanlab qo'yamiz.
+    if (!_faceOnDevice && !context.session.isDemo) _method = _Method.qr;
     if (widget.active) _start();
   }
 
@@ -147,7 +150,8 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
       }
     }
     final atWork = today?.atWork == true;
-    final saved = await markAttendance(context, checkIn: !atWork, already: fresh);
+    final saved =
+        await markAttendance(context, checkIn: !atWork, already: fresh);
     if (saved != null) await _loadAttendance();
   }
 
@@ -179,7 +183,9 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
 
   Future<bool> _finger() async {
     if (kIsWeb) {
-      toast(context, "Barmoq izi telefonda ishlaydi. Brauzerda qo'llab-quvvatlanmaydi.", error: true);
+      toast(context,
+          "Barmoq izi telefonda ishlaydi. Brauzerda qo'llab-quvvatlanmaydi.",
+          error: true);
       return false;
     }
     final auth = LocalAuthentication();
@@ -188,13 +194,17 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
       final types = await auth.getAvailableBiometrics();
       if (!supported || types.isEmpty) {
         if (mounted) {
-          toast(context, "Barmoq izi yoqilmagan. Avval qurilmada ro'yxatdan o'tkazing.", error: true);
+          toast(context,
+              "Barmoq izi yoqilmagan. Avval qurilmada ro'yxatdan o'tkazing.",
+              error: true);
         }
         return false;
       }
       return await auth.authenticate(
-        localizedReason: 'Davomatni tasdiqlash uchun barmoq izingizni tekshiring',
-        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
+        localizedReason:
+            'Davomatni tasdiqlash uchun barmoq izingizni tekshiring',
+        options:
+            const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
     } catch (e) {
       if (mounted) toast(context, "Barmoq izi tasdiqlanmadi", error: true);
@@ -207,7 +217,9 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
     final primary = Theme.of(context).colorScheme.primary;
     final demo = context.session.isDemo;
     final loc = _loc;
-    final needsPermission = !demo && (loc == null || !loc.granted || !loc.serviceEnabled);
+    final shell = Scaffold.maybeOf(context);
+    final needsPermission =
+        !demo && (loc == null || !loc.granted || !loc.serviceEnabled);
     final today = _data?.today;
     final done = today?.checkOut != null;
     final label = needsPermission
@@ -215,24 +227,36 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
         : done
             ? 'Smena yakunlangan'
             : switch (_method) {
-                _Method.face => today?.atWork == true ? 'Yuz bilan ketish' : 'Yuzni tasdiqlash',
+                _Method.face => today?.atWork == true
+                    ? 'Yuz bilan ketish'
+                    : 'Yuzni tasdiqlash',
                 _Method.qr => 'QR kodni skaner qilish',
                 _Method.finger => 'Barmoq izi bilan tasdiqlash',
               };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ish joyini tasdiqlash')),
+      appBar: AppBar(
+        // Web'da bu birinchi sahifa: telefonda yon menyuni shu yerdan
+        // ochish mumkin bo'lsin (keng ekranda menyu doim ochiq).
+        leading: shell != null && shell.hasDrawer
+            ? IconButton(
+                tooltip: 'Menyu',
+                icon: const Icon(Icons.menu_rounded),
+                onPressed: shell.openDrawer)
+            : null,
+        title: const Text('Ish joyini tasdiqlash'),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           await _refreshLocation();
           await _loadAttendance();
         },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          children: [
+        child: LayoutBuilder(builder: (context, c) {
+          final controls = <Widget>[
             Text(
               'Ish joyingizni tasdiqlang — Face ID, QR yoki barmoq izi',
-              style: const TextStyle(color: Tokens.inkSoft, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                  color: Tokens.inkSoft, fontWeight: FontWeight.w600),
             ),
             if (demo) ...[
               const SizedBox(height: 8),
@@ -246,31 +270,48 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0xFFFEE2E2), borderRadius: BorderRadius.circular(14)),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.location_off_outlined, color: Tokens.danger),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Ruxsat olinmadi', style: TextStyle(fontWeight: FontWeight.w800, color: Tokens.danger)),
-                      const SizedBox(height: 4),
-                      Text(loc?.statusText ?? "Joylashuv so'ralmoqda", style: const TextStyle(color: Tokens.ink)),
+                decoration: BoxDecoration(
+                    color: const Color(0xFFFEE2E2),
+                    borderRadius: BorderRadius.circular(14)),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.location_off_outlined,
+                          color: Tokens.danger),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Ruxsat olinmadi',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: Tokens.danger)),
+                              const SizedBox(height: 4),
+                              Text(loc?.statusText ?? "Joylashuv so'ralmoqda",
+                                  style: const TextStyle(color: Tokens.ink)),
+                            ]),
+                      ),
                     ]),
-                  ),
-                ]),
               )
             else
               AppCard(
                 child: Row(children: [
                   IconBadge(
-                    loc?.inside == true ? Icons.my_location_rounded : Icons.location_searching_rounded,
-                    color: loc?.inside == true ? Tokens.success : Tokens.warning,
+                    loc?.inside == true
+                        ? Icons.my_location_rounded
+                        : Icons.location_searching_rounded,
+                    color:
+                        loc?.inside == true ? Tokens.success : Tokens.warning,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _locating ? 'Joylashuv aniqlanmoqda…' : (loc?.statusText ?? ''),
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: Tokens.ink),
+                      _locating
+                          ? 'Joylashuv aniqlanmoqda…'
+                          : (loc?.statusText ?? ''),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, color: Tokens.ink),
                     ),
                   ),
                 ]),
@@ -305,7 +346,11 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
             FilledButton(
               onPressed: _busy || done ? null : _continue,
               child: _busy
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.4, color: Colors.white))
                   : Text(label),
             ),
             const SizedBox(height: 10),
@@ -313,34 +358,65 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
               onPressed: () async {
                 final ok = await Navigator.push<bool>(
                   context,
-                  MaterialPageRoute(builder: (_) => const AttendanceIssueForm()),
+                  MaterialPageRoute(
+                      builder: (_) => const AttendanceIssueForm()),
                 );
                 if (ok == true) await _loadAttendance();
               },
               icon: const Icon(Icons.report_problem_outlined),
               label: const Text("Muammo bo'lsa yozing"),
             ),
-            const SizedBox(height: 18),
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Bugungi davomatim', style: TextStyle(fontWeight: FontWeight.w800, color: Tokens.ink, fontSize: 16)),
-                      Text('Davomat tarixi', style: TextStyle(fontSize: 12.5)),
-                    ]),
-                  ),
-                  _RangeSwitch(index: _range, color: primary, onChanged: (i) => setState(() => _range = i)),
-                ]),
-                const SizedBox(height: 8),
-                if (_data == null)
-                  const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
-                else
-                  ..._rows(),
+          ];
+          final history = AppCard(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Bugungi davomatim',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Tokens.ink,
+                                fontSize: 16)),
+                        Text('Davomat tarixi',
+                            style: TextStyle(fontSize: 12.5)),
+                      ]),
+                ),
+                _RangeSwitch(
+                    index: _range,
+                    color: primary,
+                    onChanged: (i) => setState(() => _range = i)),
               ]),
-            ),
-          ],
-        ),
+              const SizedBox(height: 8),
+              if (_data == null)
+                const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()))
+              else
+                ..._rows(),
+            ]),
+          );
+          const padding = EdgeInsets.fromLTRB(16, 8, 16, 28);
+          if (c.maxWidth >= 760) {
+            // Noutbuk: chapda tasdiqlash, o'ngda davomat tarixi.
+            return ListView(padding: padding, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: controls),
+                ),
+                const SizedBox(width: 20),
+                Expanded(child: history),
+              ]),
+            ]);
+          }
+          return ListView(
+              padding: padding,
+              children: [...controls, const SizedBox(height: 18), history]);
+        }),
       ),
     );
   }
@@ -348,15 +424,26 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
   List<Widget> _rows() {
     final now = DateTime.now();
     final today = _data!.today;
-    final all = [if (today != null) today, ..._data!.history.where((e) => today == null || !sameDay(e.date, today.date))];
+    final all = [
+      if (today != null) today,
+      ..._data!.history
+          .where((e) => today == null || !sameDay(e.date, today.date))
+    ];
     final filtered = all.where((e) {
       if (_range == 0) return sameDay(e.date, now);
-      if (_range == 1) return now.difference(DateTime(e.date.year, e.date.month, e.date.day)).inDays < 7;
+      if (_range == 1) {
+        final day = DateTime(e.date.year, e.date.month, e.date.day);
+        return now.difference(day).inDays < 7;
+      }
       return e.date.year == now.year && e.date.month == now.month;
     }).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     if (filtered.isEmpty) {
-      return const [Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Text("Bu davrda davomat yo'q"))];
+      return const [
+        Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Text("Bu davrda davomat yo'q"))
+      ];
     }
     return [
       for (var i = 0; i < filtered.length; i++) ...[
@@ -395,7 +482,9 @@ class _MethodTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? primary : Tokens.line, width: selected ? 1.6 : 1),
+              border: Border.all(
+                  color: selected ? primary : Tokens.line,
+                  width: selected ? 1.6 : 1),
             ),
             child: Column(children: [
               Stack(clipBehavior: Clip.none, children: [
@@ -404,13 +493,22 @@ class _MethodTile extends StatelessWidget {
                   Positioned(
                     right: -10,
                     top: -8,
-                    child: Icon(Icons.check_circle_rounded, size: 16, color: primary),
+                    child: Icon(Icons.check_circle_rounded,
+                        size: 16, color: primary),
                   ),
               ]),
               const SizedBox(height: 8),
-              Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: Tokens.ink)),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                      color: Tokens.ink)),
               const SizedBox(height: 2),
-              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10.5, color: Tokens.muted, height: 1.2)),
+              Text(subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 10.5, color: Tokens.muted, height: 1.2)),
             ]),
           ),
         ),
@@ -423,14 +521,16 @@ class _RangeSwitch extends StatelessWidget {
   final int index;
   final Color color;
   final ValueChanged<int> onChanged;
-  const _RangeSwitch({required this.index, required this.color, required this.onChanged});
+  const _RangeSwitch(
+      {required this.index, required this.color, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     const labels = ['Kun', 'Hafta', 'Oy'];
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: Tokens.canvas, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+          color: Tokens.canvas, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < labels.length; i++)
           GestureDetector(
@@ -462,8 +562,11 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final openShift = day.checkIn != null && day.checkOut == null && !day.absent;
-    final rightTime = day.absent ? '—' : '${hm(day.checkIn)}  ·  ${day.checkOut == null ? '—' : hm(day.checkOut)}';
+    final openShift =
+        day.checkIn != null && day.checkOut == null && !day.absent;
+    final rightTime = day.absent
+        ? '—'
+        : '${hm(day.checkIn)}  ·  ${day.checkOut == null ? '—' : hm(day.checkOut)}';
     final detail = day.absent
         ? 'Kelmagan'
         : openShift
@@ -473,24 +576,47 @@ class _HistoryTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(children: [
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               '${day.date.day}-${_month(day.date)}${sameDay(day.date, DateTime.now()) ? '  bugun' : ''}',
-              style: const TextStyle(fontWeight: FontWeight.w800, color: Tokens.ink),
+              style: const TextStyle(
+                  fontWeight: FontWeight.w800, color: Tokens.ink),
             ),
-            Text('${weekday(day.date)}${day.shift == null ? '' : ' · ${day.shift}'}', style: const TextStyle(fontSize: 12.5, color: Tokens.muted)),
+            Text(
+                '${weekday(day.date)}${day.shift == null ? '' : ' · ${day.shift}'}',
+                style: const TextStyle(fontSize: 12.5, color: Tokens.muted)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(rightTime, style: const TextStyle(fontWeight: FontWeight.w800, color: Tokens.ink)),
-          Text(detail, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: day.isLate ? Tokens.warning : Tokens.success)),
+          Text(rightTime,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w800, color: Tokens.ink)),
+          Text(detail,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: day.isLate ? Tokens.warning : Tokens.success)),
         ]),
       ]),
     );
   }
 
   String _month(DateTime d) {
-    const m = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+    const m = [
+      'Yanvar',
+      'Fevral',
+      'Mart',
+      'Aprel',
+      'May',
+      'Iyun',
+      'Iyul',
+      'Avgust',
+      'Sentabr',
+      'Oktabr',
+      'Noyabr',
+      'Dekabr'
+    ];
     return m[d.month - 1];
   }
 }

@@ -64,149 +64,235 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _brand(BuildContext context, {double titleSize = 30}) {
     final s = SessionScope.of(context);
     final primary = Theme.of(context).colorScheme.primary;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        width: 60,
+        height: 60,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        child: Text('HR',
+            style: TextStyle(
+                color: primary,
+                fontWeight: FontWeight.w900,
+                fontSize: 22,
+                letterSpacing: -1)),
+      ),
+      const SizedBox(height: 24),
+      Text(s.meta.brandName,
+          style: TextStyle(
+              color: Colors.white,
+              fontSize: titleSize,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.8)),
+      const SizedBox(height: 6),
+      Text(s.meta.tagline ?? 'Xodimlar va jamoa boshqaruvi',
+          style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85), fontSize: 15)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+
+    if (wide) {
+      // Noutbuk: chapda brend paneli, o'ngda markazlashgan kirish formasi.
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Row(children: [
+          Expanded(
+            flex: 5,
+            child: HeroHeader(
+              color: primary,
+              rounded: false,
+              child: SizedBox.expand(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(36, 48, 36, 36),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _brand(context, titleSize: 40),
+                        const Spacer(),
+                        const _Feature(
+                            icon: Icons.face_retouching_natural_rounded,
+                            text: 'Face ID, QR yoki barmoq izi bilan davomat'),
+                        const _Feature(
+                            icon: Icons.task_alt_rounded,
+                            text: 'Topshiriqlar va chek-listlar'),
+                        const _Feature(
+                            icon: Icons.account_tree_outlined,
+                            text:
+                                "HR bo'limi: tuzilma, nizom, kadr hujjatlari"),
+                      ]),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(32),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: _form(),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: ListView(padding: EdgeInsets.zero, children: [
         HeroHeader(
           color: primary,
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(height: 28),
-            Container(
-              width: 60,
-              height: 60,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: Colors.white, borderRadius: BorderRadius.circular(18)),
-              child: Text('HR',
-                  style: TextStyle(
-                      color: primary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 22,
-                      letterSpacing: -1)),
-            ),
-            const SizedBox(height: 24),
-            Text(s.meta.brandName,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.8)),
-            const SizedBox(height: 6),
-            Text(s.meta.tagline ?? 'Xodimlar va jamoa boshqaruvi',
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85), fontSize: 15)),
-            const SizedBox(height: 20),
-          ]),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 28, bottom: 20),
+            child: _brand(context),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Tizimga kirish',
-                style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Tokens.ink,
-                    letterSpacing: -0.4)),
-            const SizedBox(height: 6),
-            const Text("Login va parolni HR bo'limidan olasiz.",
-                style: TextStyle(color: Tokens.inkSoft)),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _login,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                  labelText: 'Login',
-                  prefixIcon: Icon(Icons.person_outline_rounded)),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _password,
-              obscureText: _hide,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: 'Parol',
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
-                suffixIcon: IconButton(
-                  icon: Icon(_hide
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined),
-                  onPressed: () => setState(() => _hide = !_hide),
-                ),
-              ),
-            ),
-            AnimatedCrossFade(
-              duration: const Duration(milliseconds: 200),
-              crossFadeState: _showServer
-                  ? CrossFadeState.showSecond
-                  : CrossFadeState.showFirst,
-              firstChild: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _showServer = true),
-                  icon: const Icon(Icons.dns_outlined, size: 18),
-                  label: Text(_server.text.replaceFirst('https://', '')),
-                ),
-              ),
-              secondChild: Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: TextField(
-                  controller: _server,
-                  keyboardType: TextInputType.url,
-                  decoration: const InputDecoration(
-                      labelText: 'Server manzili',
-                      prefixIcon: Icon(Icons.dns_outlined),
-                      hintText: 'https://hr-profi.uz'),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.4, color: Colors.white))
-                  : const Text('Kirish'),
-            ),
-            const SizedBox(height: 28),
-            Row(children: const [
-              Expanded(child: Divider()),
-              Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('Demo rejim',
-                      style: TextStyle(
-                          color: Tokens.muted, fontWeight: FontWeight.w600))),
-              Expanded(child: Divider()),
-            ]),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                  child: _DemoButton(
-                      icon: Icons.badge_outlined,
-                      title: 'Xodim',
-                      subtitle: 'Farmatsevt',
-                      onTap: _busy ? null : () => _demo(UserRole.employee))),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: _DemoButton(
-                      icon: Icons.groups_2_outlined,
-                      title: 'Rahbar',
-                      subtitle: 'Koordinator',
-                      onTap: _busy ? null : () => _demo(UserRole.manager))),
-            ]),
-          ]),
+          child: _form(),
         ),
       ]),
     );
   }
+
+  Widget _form() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Text('Tizimga kirish',
+          style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Tokens.ink,
+              letterSpacing: -0.4)),
+      const SizedBox(height: 6),
+      const Text("Login va parolni HR bo'limidan olasiz.",
+          style: TextStyle(color: Tokens.inkSoft)),
+      const SizedBox(height: 24),
+      TextField(
+        controller: _login,
+        textInputAction: TextInputAction.next,
+        decoration: const InputDecoration(
+            labelText: 'Login', prefixIcon: Icon(Icons.person_outline_rounded)),
+      ),
+      const SizedBox(height: 14),
+      TextField(
+        controller: _password,
+        obscureText: _hide,
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: 'Parol',
+          prefixIcon: const Icon(Icons.lock_outline_rounded),
+          suffixIcon: IconButton(
+            icon: Icon(_hide
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined),
+            onPressed: () => setState(() => _hide = !_hide),
+          ),
+        ),
+      ),
+      AnimatedCrossFade(
+        duration: const Duration(milliseconds: 200),
+        crossFadeState:
+            _showServer ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+        firstChild: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _showServer = true),
+            icon: const Icon(Icons.dns_outlined, size: 18),
+            label: Text(_server.text.replaceFirst('https://', '')),
+          ),
+        ),
+        secondChild: Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: TextField(
+            controller: _server,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+                labelText: 'Server manzili',
+                prefixIcon: Icon(Icons.dns_outlined),
+                hintText: 'https://hr-profi.uz'),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      FilledButton(
+        onPressed: _busy ? null : _submit,
+        child: _busy
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2.4, color: Colors.white))
+            : const Text('Kirish'),
+      ),
+      const SizedBox(height: 28),
+      Row(children: const [
+        Expanded(child: Divider()),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: Text('Demo rejim',
+                style: TextStyle(
+                    color: Tokens.muted, fontWeight: FontWeight.w600))),
+        Expanded(child: Divider()),
+      ]),
+      const SizedBox(height: 16),
+      Row(children: [
+        Expanded(
+            child: _DemoButton(
+                icon: Icons.badge_outlined,
+                title: 'Xodim',
+                subtitle: 'Farmatsevt',
+                onTap: _busy ? null : () => _demo(UserRole.employee))),
+        const SizedBox(width: 12),
+        Expanded(
+            child: _DemoButton(
+                icon: Icons.groups_2_outlined,
+                title: 'Rahbar',
+                subtitle: 'Koordinator',
+                onTap: _busy ? null : () => _demo(UserRole.manager))),
+      ]),
+    ]);
+  }
+}
+
+class _Feature extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  const _Feature({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: Colors.white, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(text,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      );
 }
 
 class _DemoButton extends StatelessWidget {

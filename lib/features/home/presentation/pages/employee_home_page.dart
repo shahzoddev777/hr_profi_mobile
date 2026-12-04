@@ -121,7 +121,6 @@ class _HomeBodyState extends State<_HomeBody> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const MenuHeaderButton(),
-            const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
