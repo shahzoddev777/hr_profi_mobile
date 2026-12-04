@@ -29,7 +29,7 @@ Future<AttendanceDay?> markAttendance(
   } else if (loc.position == null && !s.isDemo) {
     toast(context, loc.statusText, error: true);
     return null;
-  } else if (loc.hasBranch && loc.position != null && !loc.inside) {
+  } else if (!s.isDemo && loc.hasBranch && loc.position != null && !loc.inside) {
     final d = loc.distanceMeters!.round();
     await showDialog<void>(
       context: context,

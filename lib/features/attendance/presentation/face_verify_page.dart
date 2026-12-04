@@ -8,7 +8,8 @@ import '../../../core/theme/app_theme.dart';
 
 /// Old kamera. Bitta yuz ramkada barqaror tursa, davomat tasdig'i qaytadi.
 class FaceVerifyPage extends StatefulWidget {
-  const FaceVerifyPage({super.key});
+  final bool demo;
+  const FaceVerifyPage({super.key, this.demo = false});
 
   @override
   State<FaceVerifyPage> createState() => _FaceVerifyPageState();
@@ -38,7 +39,17 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
     _open();
   }
 
+  bool get _mobileCamera =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
+  void _acceptDemo() => Navigator.pop(context, true);
+
   Future<void> _open() async {
+    if (widget.demo && !_mobileCamera) {
+      setState(() => _status = 'Demo rejim: pastdagi tugma bilan yuzni tasdiqlang');
+      return;
+    }
     try {
       final cams = await availableCameras();
       if (cams.isEmpty) {
@@ -187,12 +198,20 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                  if (widget.demo) ...[
+                    const SizedBox(height: 20),
+                    FilledButton(onPressed: _acceptDemo, child: const Text('Demo: yuz tasdiqlandi')),
+                  ],
+                ]),
               ),
             )
           : Stack(fit: StackFit.expand, children: [
               if (cam != null && cam.value.isInitialized)
                 CameraPreview(cam)
+              else if (widget.demo && !_mobileCamera)
+                const Center(child: Icon(Icons.face_retouching_natural, color: Colors.white, size: 120))
               else
                 const Center(child: CircularProgressIndicator(color: Colors.white)),
               Center(
@@ -212,11 +231,21 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
                 left: 16,
                 right: 16,
                 bottom: 28,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
-                  child: Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                ),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
+                    child: Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                  if (widget.demo) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(onPressed: _acceptDemo, child: const Text('Demo: yuz tasdiqlandi')),
+                    ),
+                  ],
+                ]),
               ),
             ]),
     );

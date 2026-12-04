@@ -97,14 +97,17 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
   }
 
   Future<void> _continue() async {
+    final demo = context.session.isDemo;
     final loc = _loc;
-    if (loc == null || !loc.granted || !loc.serviceEnabled) {
-      await _askPermission();
-      return;
-    }
-    if (!loc.canCheckIn) {
-      toast(context, loc.statusText, error: true);
-      return;
+    if (!demo) {
+      if (loc == null || !loc.granted || !loc.serviceEnabled) {
+        await _askPermission();
+        return;
+      }
+      if (!loc.canCheckIn) {
+        toast(context, loc.statusText, error: true);
+        return;
+      }
     }
     final today = _data?.today;
     if (today?.checkOut != null) {
@@ -114,33 +117,36 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
     setState(() => _busy = true);
     var proved = false;
     try {
-      proved = await _prove();
+      proved = await _prove(demo);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
     if (!proved || !mounted) return;
-    final fresh = await readWorkplaceLocation(context.session.user!);
-    if (!mounted) return;
-    setState(() => _loc = fresh);
-    if (!fresh.canCheckIn) {
-      toast(context, fresh.statusText, error: true);
-      return;
+    WorkplaceLocation? fresh = loc;
+    if (!demo) {
+      fresh = await readWorkplaceLocation(context.session.user!);
+      if (!mounted) return;
+      setState(() => _loc = fresh);
+      if (!fresh.canCheckIn) {
+        toast(context, fresh.statusText, error: true);
+        return;
+      }
     }
     final atWork = today?.atWork == true;
     final saved = await markAttendance(context, checkIn: !atWork, already: fresh);
     if (saved != null) await _loadAttendance();
   }
 
-  Future<bool> _prove() async {
+  Future<bool> _prove(bool demo) async {
     switch (_method) {
       case _Method.face:
-        if (!_faceOnDevice) {
+        if (!_faceOnDevice && !demo) {
           toast(context, 'Yuzni aniqlash telefonda ishlaydi', error: true);
           return false;
         }
         final ok = await Navigator.push<bool>(
           context,
-          MaterialPageRoute(builder: (_) => const FaceVerifyPage()),
+          MaterialPageRoute(builder: (_) => FaceVerifyPage(demo: demo)),
         );
         return ok == true;
       case _Method.qr:
@@ -183,8 +189,9 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final demo = context.session.isDemo;
     final loc = _loc;
-    final needsPermission = loc == null || !loc.granted || !loc.serviceEnabled;
+    final needsPermission = !demo && (loc == null || !loc.granted || !loc.serviceEnabled);
     final today = _data?.today;
     final done = today?.checkOut != null;
     final label = needsPermission
@@ -209,8 +216,15 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
           children: [
             Text(
               'Ish joyingizni tasdiqlang — Face ID, QR yoki barmoq izi',
-              style: TextStyle(color: Tokens.inkSoft, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: Tokens.inkSoft, fontWeight: FontWeight.w600),
             ),
+            if (demo) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Demo rejim: yuz tasdiqlangach davomat yoziladi, filial radiusi talab qilinmaydi.',
+                style: TextStyle(color: Tokens.muted, fontSize: 13),
+              ),
+            ],
             const SizedBox(height: 14),
             if (needsPermission && !_locating)
               Container(
