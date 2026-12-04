@@ -18,15 +18,13 @@ Future<AttendanceDay?> markAttendance(
   final loc = already ?? await readWorkplaceLocation(u);
   if (!context.mounted) return null;
 
-  if (!loc.serviceEnabled || !loc.granted) {
+  if (!s.isDemo && (!loc.serviceEnabled || !loc.granted)) {
     if (loc.deniedForever) await Geolocator.openAppSettings();
-    if (!s.isDemo) {
-      if (context.mounted) {
-        toast(context, loc.statusText, error: true);
-      }
-      return null;
+    if (context.mounted) {
+      toast(context, loc.statusText, error: true);
     }
-  } else if (loc.position == null && !s.isDemo) {
+    return null;
+  } else if (!s.isDemo && loc.position == null) {
     toast(context, loc.statusText, error: true);
     return null;
   } else if (!s.isDemo && loc.hasBranch && loc.position != null && !loc.inside) {

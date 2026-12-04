@@ -150,6 +150,7 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
         );
         return ok == true;
       case _Method.qr:
+        if (demo) return true;
         final code = await Navigator.push<String>(
           context,
           MaterialPageRoute(builder: (_) => const _QrScanPage()),
@@ -157,6 +158,7 @@ class _VerifyWorkplacePageState extends State<VerifyWorkplacePage> {
         if (code == null || code.trim().isEmpty) return false;
         return true;
       case _Method.finger:
+        if (demo) return true;
         return _finger();
     }
   }

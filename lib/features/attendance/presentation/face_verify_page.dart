@@ -19,8 +19,8 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
   CameraController? _camera;
   late final FaceDetector _detector = FaceDetector(
     options: FaceDetectorOptions(
-      performanceMode: FaceDetectorMode.accurate,
-      enableClassification: true,
+      performanceMode: widget.demo ? FaceDetectorMode.fast : FaceDetectorMode.accurate,
+      enableClassification: !widget.demo,
       enableTracking: true,
       minFaceSize: 0.15,
     ),
@@ -30,7 +30,7 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
   String _status = 'Yuzingizni ramkaga keltiring';
   String? _error;
 
-  static const _neededHits = 4;
+  int get _neededHits => widget.demo ? 2 : 4;
 
   @override
   void initState() {
