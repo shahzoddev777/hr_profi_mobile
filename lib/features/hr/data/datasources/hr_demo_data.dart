@@ -194,7 +194,10 @@ class HrDemoData {
             date: _d(40),
             body:
                 '1. Ish kuni smena jadvaliga ko\'ra boshlanadi.\n2. Kechikish 10 daqiqadan oshsa intizomiy holat hisoblanadi.\n3. Ishdan ketish Face ID yoki ilova orqali belgilanadi.\n4. Forma kiyimi va bejik majburiy.',
-            fields: {'Tasdiqlagan': 'Bosh direktor', 'Kuchga kirgan': _dmy(_d(40))}),
+            fields: {
+              'Tasdiqlagan': 'Bosh direktor',
+              'Kuchga kirgan': _dmy(_d(40))
+            }),
         HrRecord(
             id: 12,
             title: 'Davomat va kechikishlar nizomi',
@@ -234,7 +237,10 @@ class HrDemoData {
             tone: HrTone.success,
             body:
                 '• Retsept bo\'yicha dori berish va maslahat\n• Sovuq zanjiri jurnalini yuritish\n• Kassa va vitrinani tartibda saqlash\n• Smena oxirida qoldiqlarni tekshirish',
-            fields: {'Bo\'ysunadi': 'Filial mudiri', 'Talab': 'Farmatsevtika ma\'lumoti'}),
+            fields: {
+              'Bo\'ysunadi': 'Filial mudiri',
+              'Talab': 'Farmatsevtika ma\'lumoti'
+            }),
         const HrRecord(
             id: 22,
             title: 'Katta farmatsevt',
@@ -243,7 +249,10 @@ class HrDemoData {
             tone: HrTone.success,
             body:
                 '• Farmatsevt vazifalari\n• Stajyorlarni o\'qitish\n• Smena jadvalini tuzishda ishtirok\n• Mudir yo\'qligida filialni boshqarish',
-            fields: {'Bo\'ysunadi': 'Filial mudiri', 'Tajriba': 'kamida 2 yil'}),
+            fields: {
+              'Bo\'ysunadi': 'Filial mudiri',
+              'Tajriba': 'kamida 2 yil'
+            }),
         const HrRecord(
             id: 23,
             title: 'Filial mudiri',
@@ -259,7 +268,8 @@ class HrDemoData {
             subtitle: 'Filial xodimi',
             status: 'Qayta ko\'rilmoqda',
             tone: HrTone.warning,
-            body: '• Kassa operatsiyalari\n• Kunlik kassa hisobotini topshirish',
+            body:
+                '• Kassa operatsiyalari\n• Kunlik kassa hisobotini topshirish',
             fields: {'Bo\'ysunadi': 'Filial mudiri'}),
       ];
 
@@ -310,7 +320,10 @@ class HrDemoData {
             status: 'Sinov muddati',
             tone: HrTone.info,
             date: _d(12),
-            fields: {'Shartnoma №': 'MSh-0512', 'Sinov tugaydi': _dmy(_d(-78))}),
+            fields: {
+              'Shartnoma №': 'MSh-0512',
+              'Sinov tugaydi': _dmy(_d(-78))
+            }),
         HrRecord(
             id: 43,
             title: 'Sardor Qodirov',
@@ -355,7 +368,11 @@ class HrDemoData {
             status: 'Ochiq',
             tone: HrTone.success,
             date: _d(6),
-            fields: {'Maosh': '6–8 mln so\'m', 'Nomzodlar': '9', 'Rekruter': 'Shahnoza Abdullayeva'}),
+            fields: {
+              'Maosh': '6–8 mln so\'m',
+              'Nomzodlar': '9',
+              'Rekruter': 'Shahnoza Abdullayeva'
+            }),
         HrRecord(
             id: 62,
             title: 'Kassir',
@@ -382,7 +399,10 @@ class HrDemoData {
             status: 'Suhbat',
             tone: HrTone.info,
             date: _d(1),
-            fields: {'Vakansiya': 'Farmatsevt, 21-filial', 'Telefon': '+998 90 410 22 33'}),
+            fields: {
+              'Vakansiya': 'Farmatsevt, 21-filial',
+              'Telefon': '+998 90 410 22 33'
+            }),
         HrRecord(
             id: 72,
             title: 'Bekzod Nurmatov',
@@ -416,7 +436,11 @@ class HrDemoData {
             status: 'Bugun',
             tone: HrTone.warning,
             date: DateTime.now(),
-            fields: {'Vaqt': '15:00', 'Joy': 'Bosh ofis, 3-xona', 'Suhbatdosh': 'Malika Rahimova'}),
+            fields: {
+              'Vaqt': '15:00',
+              'Joy': 'Bosh ofis, 3-xona',
+              'Suhbatdosh': 'Malika Rahimova'
+            }),
         HrRecord(
             id: 82,
             title: 'Bekzod Nurmatov',
@@ -526,7 +550,8 @@ class HrDemoData {
         HrRecord(
             id: 122,
             title: 'Choraklik KPI bahosi',
-            subtitle: 'Davomat 30% · o\'qish 20% · attestatsiya 30% · intizom 20%',
+            subtitle:
+                'Davomat 30% · o\'qish 20% · attestatsiya 30% · intizom 20%',
             status: 'Yakunlangan',
             tone: HrTone.success,
             date: _d(20),

@@ -27,6 +27,8 @@ class ChecklistApiDataSource implements ChecklistDataSource {
         for (final i in checklist.items) {'id': i.id, 'done': i.done}
       ],
     });
+    // Demo manba kabi: yuborilgandan keyin "Yuborish" tugmasi yashirinsin.
+    checklist.submitted = true;
   }
 }
 

@@ -45,9 +45,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             : null;
     final managerReview =
         widget.asManager && _t.status == TaskStatus.tekshiruvda;
-    return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (_, __) {},
+    // Telefonning "orqaga" tugmasi yoki suring ham yangilangan topshiriqni
+    // qaytarsin (avval faqat AppBar dagi tugma qaytarardi).
+    return PopScope<TaskItem>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, _t);
+      },
       child: Scaffold(
         appBar: AppBar(
           leading: BackButton(onPressed: () => Navigator.pop(context, _t)),

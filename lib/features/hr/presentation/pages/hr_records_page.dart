@@ -48,9 +48,11 @@ class _RecordsBodyState extends State<_RecordsBody> {
       for (final r in widget.items)
         if (r.status != null) r.status!
     }.toList();
+    // Yangilangandan keyin tanlangan holat ro'yxatda qolmagan bo'lsa — filtr bekor.
+    final status = statuses.contains(_status) ? _status : null;
     final q = _query.trim().toLowerCase();
     final visible = widget.items.where((r) {
-      if (_status != null && r.status != _status) return false;
+      if (status != null && r.status != status) return false;
       if (q.isEmpty) return true;
       return r.title.toLowerCase().contains(q) ||
           (r.subtitle?.toLowerCase().contains(q) ?? false);
@@ -78,10 +80,10 @@ class _RecordsBodyState extends State<_RecordsBody> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _chip('Hammasi', _status == null,
+                  _chip('Hammasi', status == null,
                       () => setState(() => _status = null)),
                   for (final s in statuses)
-                    _chip(s, _status == s, () => setState(() => _status = s)),
+                    _chip(s, status == s, () => setState(() => _status = s)),
                 ],
               ),
             ),

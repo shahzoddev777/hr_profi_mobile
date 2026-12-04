@@ -294,7 +294,7 @@ class MenuHeaderButton extends StatelessWidget {
   Widget build(BuildContext context) => HeaderIconButton(
         icon: Icons.menu_rounded,
         tooltip: 'Menyu',
-        onTap: () => Scaffold.of(context).openEndDrawer(),
+        onTap: () => Scaffold.of(context).openDrawer(),
       );
 }
 

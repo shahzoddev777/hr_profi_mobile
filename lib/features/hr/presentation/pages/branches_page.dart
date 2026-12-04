@@ -21,9 +21,8 @@ class BranchesScreen extends StatelessWidget {
         builder: (context, list, reload) {
           final staff = list.fold<int>(0, (a, b) => a + b.staffCount);
           final present = list.fold<int>(0, (a, b) => a + b.presentToday);
-          final sorted = [...list]
-            ..sort((a, b) => (b.name == myBranch ? 1 : 0)
-                .compareTo(a.name == myBranch ? 1 : 0));
+          final sorted = [...list]..sort((a, b) => (b.name == myBranch ? 1 : 0)
+              .compareTo(a.name == myBranch ? 1 : 0));
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(

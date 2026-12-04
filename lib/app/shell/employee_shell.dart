@@ -57,7 +57,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
       const ProfileScreen(),
     ];
     return Scaffold(
-      endDrawer: AppDrawer(currentTab: _i, onTab: go),
+      drawer: AppDrawer(currentTab: _i, onTab: go),
       body: IndexedStack(index: _i, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _i,

@@ -41,8 +41,12 @@ class _Entry {
       this.badge = 0});
 }
 
+/// Ochilgan guruhlar menyu yopilib-ochilganda ham eslab qolinadi
+/// (Drawer har yopilganda o'z holatini yo'qotadi).
+final Set<String> _expandedGroups = {'structure'};
+
 class _AppDrawerState extends State<AppDrawer> {
-  final Set<String> _open = {'structure'};
+  Set<String> get _open => _expandedGroups;
   String? _selected;
 
   _Entry _hr(HrSection s) => _Entry(s.apiKey, s.title, s.icon,
@@ -79,7 +83,10 @@ class _AppDrawerState extends State<AppDrawer> {
       _hr(HrSection.duties),
       ..._group('personnel', 'Kadr hujjatlari', Icons.folder_shared_outlined,
           [HrSection.orders, HrSection.contracts, HrSection.leaves], manager),
-      ..._group('recruiting', 'Rekruting', Icons.person_search_outlined,
+      ..._group(
+          'recruiting',
+          'Rekruting',
+          Icons.person_search_outlined,
           [HrSection.vacancies, HrSection.candidates, HrSection.interviews],
           manager),
       ..._group('preboarding', 'Preboarding', Icons.rocket_launch_outlined,
@@ -106,8 +113,7 @@ class _AppDrawerState extends State<AppDrawer> {
                   page: (_) => const CameraModeScreen()),
           ]
         : <_Entry>[
-            const _Entry('attendance', 'Davomat',
-                Icons.calendar_month_outlined,
+            const _Entry('attendance', 'Davomat', Icons.calendar_month_outlined,
                 tab: 1),
             const _Entry('tasks', 'Topshiriqlarim', Icons.task_alt_outlined,
                 tab: 2),
@@ -126,7 +132,7 @@ class _AppDrawerState extends State<AppDrawer> {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.horizontal(left: Radius.circular(28))),
+          borderRadius: BorderRadius.horizontal(right: Radius.circular(28))),
       child: SafeArea(
         child: Column(children: [
           _Header(brand: s.meta.brandName, isDemo: s.isDemo),
@@ -212,8 +218,8 @@ class _AppDrawerState extends State<AppDrawer> {
                 child: Container(
                   padding: const EdgeInsets.only(left: 10),
                   decoration: const BoxDecoration(
-                      border:
-                          Border(left: BorderSide(color: Tokens.line, width: 2))),
+                      border: Border(
+                          left: BorderSide(color: Tokens.line, width: 2))),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -269,7 +275,13 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final words = brand.replaceAll('-', ' ').toUpperCase().split(' ');
+    final words = brand
+        .replaceAll('-', ' ')
+        .toUpperCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) words.add('HR');
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
       child: Row(children: [
@@ -289,7 +301,8 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(words.first,
                 style: const TextStyle(
                     fontWeight: FontWeight.w900,
@@ -368,8 +381,8 @@ class _MenuRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-                horizontal: 8, vertical: compact ? 6 : 7),
+            padding:
+                EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 6 : 7),
             child: Row(children: [
               Container(
                 width: size,
@@ -400,7 +413,7 @@ class _MenuRow extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: Tokens.danger,
                       borderRadius: BorderRadius.circular(99)),
-                  child: Text('$badge',
+                  child: Text(badge > 99 ? '99+' : '$badge',
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,

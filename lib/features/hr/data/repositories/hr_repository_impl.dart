@@ -15,6 +15,5 @@ class HrRepositoryImpl implements HrRepository {
   Future<List<BranchLocation>> branches() => _source.branches();
 
   @override
-  Future<List<HrRecord>> records(HrSection section) =>
-      _source.records(section);
+  Future<List<HrRecord>> records(HrSection section) => _source.records(section);
 }
